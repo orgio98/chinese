@@ -24,6 +24,13 @@
 - **학습 기록**: 브라우저(localStorage)에 저장됩니다. 기기마다 따로 저장됩니다.
 - Claude 안에서 열면 Claude 음성, Claude 풀이, 내 문장 추가, 계정 동기화가 추가로 동작합니다.
 
+## 홈 화면에 추가하기
+
+`icons/` 폴더의 붉은 바탕 금색 '龙' 아이콘과 `manifest.json`이 들어 있어, 휴대폰 홈 화면에 앱처럼 추가할 수 있습니다.
+
+- 아이폰(사파리): 공유 버튼 → 홈 화면에 추가
+- 안드로이드(크롬): 메뉴 → 홈 화면에 추가(앱 설치)
+
 ## GitHub Pages로 공개하기
 
 Settings → Pages → Branch를 `main` / `(root)`로 지정하면 `https://<사용자명>.github.io/chinese/`에서 열 수 있습니다.
