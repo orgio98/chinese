@@ -1,7 +1,7 @@
 /* 중국어 에코덱 — 오프라인 지원 서비스 워커
    앱 파일은 저장본을 먼저 보여 주고(빠르게, 오프라인에서도), 온라인이면 뒤에서 새 버전을 받아 둡니다.
    앱을 고칠 때 VERSION을 올리면 예전 저장본이 정리됩니다. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const APP = 'echodeck-app-' + VERSION;
 const FONTS = 'echodeck-fonts';
 const CORE = [
