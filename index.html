@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중국어 에코덱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a focused study tool — clean panels, big readable sentences, short daily loops
+   IDEA: EchoDeck-style sentence deck — a key chunk highlighted inside a natural example sentence
+   PICTURE: the sentence cards themselves, hanzi large with the chunk marked like a highlighter
+   COLOUR and TYPE: white panels on soft grey, vermilion for action, highlighter yellow for chunks, jade for progress
+   LAYOUT: sticky header with brand + stats + four tabs; one wide panel per tab */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#121417);--card:light-dark(#fff,#1d2024);--ink:light-dark(#17191c,#ecedef);--mute:light-dark(#6b7078,#9ca2aa);--line:light-dark(#e3e5e9,#2d3137);--red:#d23a2e;--redsoft:light-dark(#fce9e6,#3a2321);--jade:light-dark(#11795f,#4fc3a9);--jadesoft:light-dark(#e2f3ed,#17302a);--amber:light-dark(#a46400,#e0a83a);--mark:light-dark(#fff2a8,#5a4d12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hz{font-family:"Noto Serif SC","Songti SC",serif}
+mark{background:var(--mark);color:inherit;border-radius:5px;padding:0 3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd .in{max-width:1000px;margin:0 auto;padding:12px max(4vw,14px) 12px}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.ver{background:var(--red);color:#fff;border-radius:8px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.stat{margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--mute);white-space:nowrap}
+.stat b{color:var(--red)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.tabs button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px}
+.tabs button[aria-current=true]{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:520px){.tabs button{font-size:13px;min-height:42px}.stat{margin-left:0}}
+.wrap{max-width:1000px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,26px)}
+.panel>h2{margin:0 0 14px;font-size:20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:14px;min-height:38px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.ctl label.s{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.ctl select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:15px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:12px;font-size:14px;color:var(--mute)}
+.checks label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:var(--red)}
+.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
+.note{font-size:12px;color:var(--mute);margin-top:14px}
+</style>
+<header class="hd"><div class="in">
+  <div class="brand"><h1>중국어 에코덱</h1><span class="ver" id="ver">핵심 표현 100</span><span class="stat" id="stat">복습 0 · 새 표현 10 · 연속 0일</span></div>
+  <nav class="tabs" aria-label="메뉴">
+    <button data-t="shadow" aria-current="true">쉐도잉</button>
+    <button data-t="today">오늘의 학습</button>
+    <button data-t="video">영상</button>
+    <button data-t="list">표현 목록</button>
+  </nav>
+</div></header>
+
+<style>
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;background:var(--bg);border-radius:14px;padding:12px}
+.add input{flex:1 1 240px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font:16px "Noto Sans KR",sans-serif}
+.add .msg{flex-basis:100%;font-size:14px;color:var(--mute)}
+.cards{display:grid;gap:12px}
+.sc{position:relative;border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--card);transition:border-color .2s,box-shadow .2s}
+.sc.live{border-color:var(--red);box-shadow:0 0 0 3px var(--redsoft)}
+.tag{display:inline-block;background:var(--jadesoft);color:var(--jade);border-radius:8px;padding:3px 10px;font-size:13px;margin-right:70px}
+.tag b{font-family:"Noto Serif SC",serif}
+.badge{position:absolute;top:14px;right:14px;background:var(--bg);color:var(--mute);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700}
+.badge.l1,.badge.l2{background:color-mix(in srgb,var(--amber) 15%,var(--card));color:var(--amber)}
+.badge.l3,.badge.l4{background:var(--jadesoft);color:var(--jade)}
+.sc .zh{font-size:clamp(22px,5vw,28px);font-weight:700;line-height:1.45;margin:10px 0 2px;overflow-wrap:anywhere;cursor:default}
+.sc .py{font-size:15px;color:var(--red);margin:0}
+.sc .ko{font-size:15px;color:var(--mute);margin:4px 0 0}
+.hz-hide .sc:not(.show) .zh,.py-hide .sc:not(.show) .py,.ko-hide .sc:not(.show) .ko{filter:blur(8px);user-select:none;cursor:pointer}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts .btn{min-height:42px;font-size:14px}
+.res{margin-top:10px;font-size:14px;background:var(--bg);border-radius:10px;padding:8px 12px}
+.res b{color:var(--jade)}
+.res .lo{color:var(--red)}
+</style>
+<main class="wrap" id="t-shadow">
+  <section class="panel">
+    <h2>상황별 핵심 문장 쉐도잉</h2>
+    <div class="chips" id="shCats"></div>
+    <div class="ctl">
+      <select id="shSet" aria-label="세트"></select>
+      <button class="btn pri" id="shRun">▶ 연속 쉐도잉</button>
+      <button class="btn" id="shStop">■ 정지</button>
+      <label class="s">속도 <select id="shRate"><option value="0.75">0.75x</option><option value="0.9">0.9x</option><option value="1">1.0x</option><option value="1.2">1.2x</option></select></label>
+      <label class="s">문장당 <select id="shReps"><option>1</option><option>2</option><option>3</option><option>5</option></select>회</label>
+      <label class="s">음성 <select id="shVoice"><option value="buttery">부드러운 목소리</option><option value="airy">가벼운 목소리</option><option value="glassy">맑은 목소리</option><option value="rounded">둥근 목소리</option></select></label>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="cGap"> 따라 말할 틈 두기</label>
+      <label><input type="checkbox" id="cZh"> 중국어 가리기 (듣기 훈련)</label>
+      <label><input type="checkbox" id="cPy"> 병음 가리기</label>
+      <label><input type="checkbox" id="cKo"> 해석 가리기</label>
+      <button class="btn" id="shAddT">+ 내 문장 추가</button>
+    </div>
+    <div class="add" id="addBox" hidden><input id="addIn" placeholder="하고 싶은 말을 한국어로 (예: 그 드라마 진짜 재밌더라)" aria-label="추가할 한국어 문장"><button class="btn pri" id="addGo">Claude로 만들기</button><div class="msg" id="addMsg">Claude가 자연스러운 중국어 예문과 핵심 표현을 만들어 '내 문장'에 넣어요.</div></div>
+    <hr class="sep">
+    <div class="cards" id="shList"></div>
+  </section>
+</main>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;background:var(--red);color:#fff;border-radius:20px;padding:22px;align-items:center}
+.ring{position:relative;width:min(160px,100%);aspect-ratio:1;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring .num b{font-size:34px;display:block}
+.ring .num span{font-size:13px;opacity:.85}
+.hero h3{margin:0 0 4px;font-size:22px}
+.hero p{margin:0 0 14px;opacity:.9;font-size:14px}
+.hero .btn{background:#fff;color:var(--red);border:0;width:100%;min-height:48px}
+.week{display:flex;gap:6px;margin-top:12px}
+.week i{flex:1;height:30px;border-radius:8px;background:rgba(255,255,255,.16);font:600 12px/30px "Noto Sans KR";font-style:normal;text-align:center}
+.week i.on{background:#fff;color:var(--red)}
+@media(max-width:560px){.hero{grid-template-columns:1fr}.ring{width:130px}}
+h3.sub{font-size:17px;margin:22px 0 10px}
+.tlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tlist li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.tlist .ck{grid-row:span 2;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:#fff}
+.tlist li.ok .ck{background:var(--jade);border-color:var(--jade)}
+.tlist .hz{font-size:18px;font-weight:700}
+.tlist small{color:var(--mute);font-size:14px;grid-column:2}
+.tlist em{font-style:normal;font-size:12px;color:var(--mute);grid-row:1;grid-column:3;white-space:nowrap}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.cat{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.cat b{font-size:15px;display:block}
+.cat small{color:var(--mute);font-size:12px}
+.bar{height:5px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar>div{height:100%;background:var(--jade)}
+</style>
+<main class="wrap" id="t-today" hidden>
+  <section class="panel">
+    <div class="hero">
+      <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="10"/><circle id="ringArc" cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 264"/></svg><div class="num"><div><b id="tDone">0/10</b><span>오늘의 표현</span></div></div></div>
+      <div><h3 id="tHead">오늘의 학습</h3><p id="tSub"></p><button class="btn" id="tStart">학습 시작</button><div class="week" id="week"></div></div>
+    </div>
+    <h3 class="sub">오늘의 표현</h3>
+    <ul class="tlist" id="tList"></ul>
+    <h3 class="sub">주제별 진도</h3>
+    <div class="cgrid" id="cgrid"></div>
+  </section>
+</main>
+
+<style>
+.stage{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.mouth{transform-box:fill-box;transform-origin:center}
+.talk .mouth{animation:talk .22s infinite alternate}
+.talk .bod{animation:bob .5s infinite alternate}
+.bubble{opacity:0;transition:opacity .2s}.talk .bubble{opacity:1}
+@keyframes talk{from{transform:scaleY(.3)}to{transform:scaleY(1.3)}}
+@keyframes bob{to{transform:translateY(-3px)}}
+.subt{padding:16px 18px 18px;text-align:center;border-top:1px solid var(--line);min-height:128px}
+.subt .who{font-size:12px;font-weight:700;color:var(--mute)}
+.subt .zh{font-size:clamp(24px,6vw,34px);font-weight:700;line-height:1.3;margin-top:2px}
+.subt .py{color:var(--red);font-size:16px}
+.subt .ko{color:var(--mute);font-size:15px;margin-top:2px}
+.subt .turn{display:inline-block;margin-top:8px;background:var(--jade);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.vctl{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.script{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.script button{width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 14px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 8px}
+.script button[aria-current=true]{border-color:var(--red);background:var(--redsoft)}
+.script .sp{grid-row:span 3;font-weight:700;font-size:14px;padding-top:2px}
+.script .hz{font-size:17px;font-weight:700}
+.script small{color:var(--mute);font-size:13px;display:block}
+.yt{display:inline-block;margin-top:14px;color:var(--red);font-weight:600}
+</style>
+<main class="wrap" id="t-video" hidden>
+  <section class="panel">
+    <h2>대화 장면으로 익히기</h2>
+    <div class="chips" id="vCats"></div>
+    <div class="stage"><div id="vStage"></div><div class="subt" id="vSub"></div></div>
+    <div class="vctl">
+      <button class="btn pri" id="vPlay">▶ 재생</button>
+      <button class="btn" id="vRole" aria-pressed="false">역할 연습: B 대사 내가 말하기</button>
+      <span class="checks" style="margin:0"><label><input type="checkbox" id="vPy" checked> 병음</label><label><input type="checkbox" id="vKo" checked> 해석</label></span>
+    </div>
+    <ul class="script" id="vScript"></ul>
+    <a class="yt" id="vYt" href="#" target="_blank" rel="noopener">유튜브에서 이 주제 실제 영상 찾기 →</a>
+    <p class="note">장면은 학습용으로 만든 짧은 예시 대화이고, 목소리는 AI 음성이에요.</p>
+  </section>
+</main>
+
+<style>
+.search input{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font:16px "Noto Sans KR",sans-serif;margin-bottom:12px}
+.cnt{font-size:13px;color:var(--mute);margin:0 0 8px}
+.items{display:grid;gap:8px}
+.it{border:1px solid var(--line);border-radius:14px}
+.it .rw{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center}
+.it .main{border:0;background:transparent;text-align:left;padding:10px 6px 10px 14px;display:block}
+.it .t{font-size:12px;color:var(--jade)}
+.it .hz{display:block;font-size:18px;font-weight:700;line-height:1.4}
+.it .py{display:block;font-size:13px;color:var(--red)}
+.it .ko{display:block;font-size:14px;color:var(--mute)}
+.it .ic{border:0;background:transparent;height:44px;border-radius:10px;font-size:17px;color:var(--mute)}
+.it .ic.st{color:var(--amber)}
+.more{padding:0 14px 14px;display:grid;gap:8px}
+.more .row{display:flex;gap:8px;flex-wrap:wrap}
+.exp{white-space:pre-wrap;font-size:15px;line-height:1.65;background:var(--bg);border-radius:12px;padding:12px 14px}
+</style>
+<main class="wrap" id="t-list" hidden>
+  <section class="panel">
+    <h2>표현 목록</h2>
+    <div class="search"><input id="q" type="search" placeholder="한국어 · 汉字 · pinyin 검색" aria-label="표현 검색"></div>
+    <div class="chips" id="lCats"></div>
+    <p class="cnt" id="lCnt"></p>
+    <div class="items" id="items"></div>
+  </section>
+</main>
+
+<style>
+#study{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;padding:14px max(4vw,14px) 28px}
+#study .in{max-width:620px;margin:0 auto}
+.sbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sbar button{border:0;background:transparent;min-height:44px;font-weight:600;padding:0 8px 0 0}
+.sbar .t{flex:1;font-weight:700}
+.sbar .c{color:var(--mute);font-size:14px}
+.prog{height:4px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:16px}
+.prog>div{height:100%;background:var(--red);transition:width .3s}
+.fc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;min-height:300px;padding:34px 20px 22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 10px 0 -4px var(--line),0 20px 0 -10px color-mix(in srgb,var(--line) 60%,transparent);cursor:pointer;width:100%}
+.fc .lv{position:absolute;top:14px;left:16px;font-size:12px;color:var(--mute)}
+.fc .zh{font-size:clamp(26px,7vw,40px);line-height:1.4;font-weight:700;overflow-wrap:anywhere}
+.fc .py{font-size:clamp(15px,4vw,19px);color:var(--red);margin-top:8px}
+.fc .ko{font-size:clamp(20px,5vw,26px);font-weight:700;line-height:1.4}
+.fc .s2{font-size:16px;color:var(--mute);margin-top:10px}
+.fc .tap{font-size:13px;color:var(--mute);margin-top:16px}
+.fc .tag{margin:12px 0 0}
+.ctl3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 10px}
+.ctl3 button{min-height:54px;border-radius:14px;border:0;font-weight:700;font-size:15px}
+.r0{background:var(--redsoft);color:var(--red)}.r1{background:color-mix(in srgb,var(--amber) 16%,var(--card));color:var(--amber)}.r2{background:var(--jadesoft);color:var(--jade)}
+.ctl3 .nb{background:var(--card);border:1px solid var(--line);font-weight:600}
+.done{text-align:center;padding:50px 10px}
+.done b{display:block;font-size:26px;margin-bottom:6px}
+</style>
+<section id="study" hidden><div class="in">
+  <div class="sbar"><button id="sClose">← 닫기</button><div class="t" id="sTitle"></div><div class="c" id="sCnt"></div></div>
+  <div class="prog"><div id="sProg" style="width:0"></div></div>
+  <div id="sArea"></div>
+</div></section>
+
+<script>
+{
+/* [핵심 표현, 뜻, 예문, 병음, 해석] */
+const CATS=[
+{id:'small',n:'일상·스몰토크',c:[
+['最近怎么样','요즘 어때?','好久不见，最近怎么样？','hǎojiǔ bú jiàn, zuìjìn zěnmeyàng?','오랜만이야, 요즘 어떻게 지내?'],
+['吃饭了吗','밥 먹었어? (인사)','你吃饭了吗？一起去吃吧。','nǐ chī fàn le ma? yìqǐ qù chī ba.','밥 먹었어? 같이 먹으러 가자.'],
+['忙什么呢','뭐 하느라 바빠?','最近忙什么呢？好久没见你了。','zuìjìn máng shénme ne? hǎojiǔ méi jiàn nǐ le.','요즘 뭐 하느라 바빠? 오랫동안 못 봤네.'],
+['还行','그럭저럭 괜찮아','还行吧，就是工作有点儿累。','hái xíng ba, jiùshì gōngzuò yǒudiǎnr lèi.','그럭저럭, 일이 좀 피곤할 뿐이야.'],
+['一般','보통, 대개','你周末一般干什么？','nǐ zhōumò yìbān gàn shénme?','주말에 보통 뭐 해?'],
+['出去走走','나가서 좀 걷다','今天天气真好，我们出去走走吧。','jīntiān tiānqì zhēn hǎo, wǒmen chūqù zǒuzou ba.','오늘 날씨 진짜 좋다, 나가서 좀 걷자.'],
+['下班','퇴근하다','你一般几点下班？','nǐ yìbān jǐ diǎn xiàbān?','보통 몇 시에 퇴근해?'],
+['爱好','취미','你平时有什么爱好？','nǐ píngshí yǒu shénme àihào?','평소에 취미가 뭐예요?'],
+['离这儿远吗','여기서 멀어?','你住在哪儿？离这儿远吗？','nǐ zhù zài nǎr? lí zhèr yuǎn ma?','어디 살아? 여기서 멀어?'],
+['改天再聊','다음에 또 얘기하자','我得走了，改天再聊！','wǒ děi zǒu le, gǎitiān zài liáo!','나 가 봐야 해, 다음에 또 얘기하자!'],
+['在忙吗','바빠? (말 걸 때)','在忙吗？方便聊两句吗？','zài máng ma? fāngbiàn liáo liǎng jù ma?','바빠? 잠깐 얘기할 수 있어?'],
+['怎么来的','어떻게 왔어?','你今天怎么来的？坐地铁吗？','nǐ jīntiān zěnme lái de? zuò dìtiě ma?','오늘 어떻게 왔어? 지하철 타고?'],
+['好久没','오랫동안 ~ 못 했다','我好久没出去玩了。','wǒ hǎojiǔ méi chūqù wán le.','나 오랫동안 놀러 못 나갔어.'],
+['刚回来','막 돌아왔다','我刚回来，还没吃饭呢。','wǒ gāng huílai, hái méi chī fàn ne.','방금 돌아와서 아직 밥 못 먹었어.'],
+['习惯了吗','적응했어?','你新工作怎么样？习惯了吗？','nǐ xīn gōngzuò zěnmeyàng? xíguàn le ma?','새 직장은 어때? 적응했어?'],
+['老样子','늘 똑같지 뭐','还是老样子，每天上班下班。','háishi lǎo yàngzi, měitiān shàngbān xiàbān.','늘 똑같지 뭐, 매일 출근하고 퇴근하고.'],
+['哪里人','어디 사람','你是哪里人？口音挺好听的。','nǐ shì nǎlǐ rén? kǒuyīn tǐng hǎotīng de.','어디 출신이에요? 말투가 듣기 좋네요.'],
+['刚才','방금, 아까','刚才那个人是你朋友吗？','gāngcái nàge rén shì nǐ péngyou ma?','아까 그 사람 네 친구야?'],
+['有什么打算','무슨 계획 있어?','这个假期你有什么打算？','zhège jiàqī nǐ yǒu shénme dǎsuan?','이번 휴가에 무슨 계획 있어?'],
+['挺好的','꽤 좋다','我觉得这家咖啡店挺好的。','wǒ juéde zhè jiā kāfēidiàn tǐng hǎo de.','이 카페 꽤 괜찮은 것 같아.'],
+['越来越','점점 더','天气越来越冷了，多穿点儿。','tiānqì yuè lái yuè lěng le, duō chuān diǎnr.','날씨가 점점 추워지네, 옷 따뜻하게 입어.'],
+['一路顺风','잘 다녀와 (배웅)','明天出发吧？祝你一路顺风！','míngtiān chūfā ba? zhù nǐ yí lù shùn fēng!','내일 출발하지? 잘 다녀와!'],
+['问好','안부를 전하다','回家替我向你父母问好。','huí jiā tì wǒ xiàng nǐ fùmǔ wènhǎo.','집에 가면 부모님께 안부 전해 줘.'],
+['慢走','조심히 가 (배웅)','时间不早了，你慢走啊。','shíjiān bù zǎo le, nǐ màn zǒu a.','시간이 늦었네, 조심히 들어가.'],
+['保持联系','계속 연락하다','以后我们保持联系吧！','yǐhòu wǒmen bǎochí liánxì ba!','앞으로 계속 연락하고 지내자!']],
+d:{t:'오랜만에 만난 친구',l:[['A','好久不见！最近怎么样？','hǎojiǔ bú jiàn! zuìjìn zěnmeyàng?','오랜만이야! 요즘 어때?'],['B','还行，就是有点儿忙。你呢？','hái xíng, jiùshì yǒudiǎnr máng. nǐ ne?','괜찮아, 좀 바쁘긴 해. 너는?'],['A','我也是，天天加班。','wǒ yě shì, tiāntiān jiābān.','나도 그래, 매일 야근이야.'],['B','那周末一起吃个饭吧！','nà zhōumò yìqǐ chī ge fàn ba!','그럼 주말에 같이 밥 먹자!']]}},
+{id:'react',n:'리액션·맞장구',c:[
+['真的假的','진짜야? (깜짝)','真的假的？你中彩票了？','zhēn de jiǎ de? nǐ zhòng cǎipiào le?','진짜야? 너 복권 당첨됐어?'],
+['就是啊','그러니까!','就是啊，我也这么觉得。','jiùshì a, wǒ yě zhème juéde.','그러니까, 나도 그렇게 생각해.'],
+['太厉害了','대단하다','你一个人做完了？太厉害了！','nǐ yí ge rén zuò wán le? tài lìhai le!','혼자 다 했어? 대단하다!'],
+['不会吧','설마','不会吧？他又迟到了？','bú huì ba? tā yòu chídào le?','설마? 걔 또 지각했어?'],
+['原来如此','그렇구나','原来如此，我终于明白了。','yuánlái rúcǐ, wǒ zhōngyú míngbai le.','그렇구나, 이제야 알겠다.'],
+['怪不得','어쩐지','怪不得你这么累，原来昨天加班了。','guàibude nǐ zhème lèi, yuánlái zuótiān jiābān le.','어쩐지 피곤해 보이더라, 어제 야근했구나.'],
+['那当然','당연하지','那当然，我可是专业的！','nà dāngrán, wǒ kě shì zhuānyè de!','당연하지, 나 프로야!'],
+['我也是','나도 그래','我也是，最近总是睡不好。','wǒ yě shì, zuìjìn zǒngshì shuì bu hǎo.','나도 그래, 요즘 계속 잠을 잘 못 자.'],
+['笑死我了','웃겨 죽겠다','哈哈，笑死我了，你太搞笑了！','hāha, xiào sǐ wǒ le, nǐ tài gǎoxiào le!','하하, 웃겨 죽겠다, 너 진짜 웃긴다!'],
+['可不是嘛','누가 아니래','可不是嘛，现在什么都贵。','kě bú shì ma, xiànzài shénme dōu guì.','누가 아니래, 요즘 다 비싸.'],
+['是吗','그래?','是吗？我怎么不知道？','shì ma? wǒ zěnme bù zhīdào?','그래? 난 왜 몰랐지?'],
+['没错','맞아','没错，就是这个意思。','méi cuò, jiùshì zhège yìsi.','맞아, 바로 그 뜻이야.'],
+['太好了','너무 잘됐다','你通过考试了？太好了！','nǐ tōngguò kǎoshì le? tài hǎo le!','시험 붙었어? 너무 잘됐다!'],
+['天哪','세상에','天哪，你怎么瘦了这么多？','tiān na, nǐ zěnme shòu le zhème duō?','세상에, 어떻게 이렇게 살이 많이 빠졌어?'],
+['真的吗','정말?','真的吗？你没骗我吧？','zhēn de ma? nǐ méi piàn wǒ ba?','정말? 나 속이는 거 아니지?'],
+['难怪','어쩐지','难怪他今天这么高兴，原来升职了。','nánguài tā jīntiān zhème gāoxìng, yuánlái shēngzhí le.','어쩐지 오늘 그렇게 기분 좋더라, 승진했구나.'],
+['好主意','좋은 생각이야','去海边？好主意！','qù hǎibiān? hǎo zhǔyi!','바닷가 가자고? 좋은 생각이야!'],
+['有意思','재미있다','这个故事真有意思。','zhège gùshi zhēn yǒu yìsi.','이 이야기 진짜 재밌다.'],
+['怎么可能','그럴 리가','怎么可能？我明明放在这儿了。','zěnme kěnéng? wǒ míngmíng fàng zài zhèr le.','그럴 리가? 분명히 여기 뒀는데.'],
+['我就说嘛','내가 그랬잖아','我就说嘛，他肯定会来的。','wǒ jiù shuō ma, tā kěndìng huì lái de.','내가 그랬잖아, 걔 분명 올 거라고.'],
+['好可惜','너무 아깝다','差一点就赢了，好可惜啊！','chà yìdiǎn jiù yíng le, hǎo kěxī a!','조금만 더 했으면 이겼는데, 너무 아깝다!'],
+['辛苦你了','고생했어','这么晚还在忙，辛苦你了。','zhème wǎn hái zài máng, xīnkǔ nǐ le.','이렇게 늦게까지 일하느라 고생했어.'],
+['没想到','생각도 못 했다','真没想到你会做饭！','zhēn méi xiǎngdào nǐ huì zuò fàn!','네가 요리를 할 줄 알 줄은 정말 몰랐어!'],
+['不至于吧','그 정도는 아니겠지','不至于吧，就为这点小事生气？','bú zhìyú ba, jiù wèi zhè diǎn xiǎoshì shēngqì?','그 정도는 아니잖아, 이런 사소한 일로 화를 내?'],
+['那还用说','말할 것도 없지','那还用说，她是我们班最聪明的。','nà hái yòng shuō, tā shì wǒmen bān zuì cōngming de.','말할 것도 없지, 걔가 우리 반에서 제일 똑똑해.']],
+d:{t:'깜짝 소식',l:[['A','我下个月要结婚了！','wǒ xià ge yuè yào jiéhūn le!','나 다음 달에 결혼해!'],['B','真的假的？太好了！','zhēn de jiǎ de? tài hǎo le!','진짜야? 너무 잘됐다!'],['A','对啊，我自己都不敢相信。','duì a, wǒ zìjǐ dōu bù gǎn xiāngxìn.','응, 나도 아직 안 믿겨.'],['B','恭喜恭喜！我就知道你们会在一起。','gōngxǐ gōngxǐ! wǒ jiù zhīdào nǐmen huì zài yìqǐ.','축하해! 너희 잘될 줄 알았어.']]}},
+{id:'feel',n:'감정·컨디션',c:[
+['累死了','피곤해 죽겠다','今天跑了一整天，累死了。','jīntiān pǎo le yì zhěng tiān, lèi sǐ le.','오늘 하루 종일 돌아다녀서 피곤해 죽겠어.'],
+['心情不好','기분이 안 좋다','我今天心情不好，不想说话。','wǒ jīntiān xīnqíng bù hǎo, bù xiǎng shuōhuà.','오늘 기분이 안 좋아서 말하기 싫어.'],
+['烦死了','짜증 나 죽겠다','又堵车了，烦死了！','yòu dǔchē le, fán sǐ le!','또 차 막혀, 짜증 나 죽겠네!'],
+['紧张','긴장되다','明天要面试，我好紧张。','míngtiān yào miànshì, wǒ hǎo jǐnzhāng.','내일 면접이라 너무 긴장돼.'],
+['别担心','걱정 마','别担心，一切都会好起来的。','bié dānxīn, yíqiè dōu huì hǎo qǐlai de.','걱정 마, 다 잘될 거야.'],
+['不舒服','몸이 안 좋다','我有点儿不舒服，想早点儿回家。','wǒ yǒudiǎnr bù shūfu, xiǎng zǎo diǎnr huí jiā.','몸이 좀 안 좋아서 일찍 집에 가고 싶어.'],
+['没睡好','잠을 잘 못 잤다','昨晚没睡好，现在特别困。','zuówǎn méi shuì hǎo, xiànzài tèbié kùn.','어젯밤에 잠을 못 자서 지금 엄청 졸려.'],
+['开心','기쁘다, 즐겁다','见到你真开心！','jiàndào nǐ zhēn kāixīn!','만나서 정말 기뻐!'],
+['无聊','심심하다','周末在家好无聊啊。','zhōumò zài jiā hǎo wúliáo a.','주말에 집에 있으니 너무 심심해.'],
+['受不了','못 참겠다','这么热的天，我真受不了了。','zhème rè de tiān, wǒ zhēn shòu bu liǎo le.','이렇게 더운 날씨는 정말 못 참겠어.'],
+['好饿','너무 배고프다','我好饿啊，有吃的吗？','wǒ hǎo è a, yǒu chī de ma?','너무 배고파, 먹을 거 있어?'],
+['困','졸리다','我困得眼睛都睁不开了。','wǒ kùn de yǎnjing dōu zhēng bu kāi le.','졸려서 눈도 못 뜨겠어.'],
+['别生气','화내지 마','你别生气了，我错了。','nǐ bié shēngqì le, wǒ cuò le.','화 풀어, 내가 잘못했어.'],
+['伤心','속상하다, 슬프다','听到这个消息，我很伤心。','tīngdào zhège xiāoxi, wǒ hěn shāngxīn.','그 소식을 듣고 너무 속상했어.'],
+['压力','스트레스','最近工作压力太大了。','zuìjìn gōngzuò yālì tài dà le.','요즘 일 스트레스가 너무 커.'],
+['放松','긴장을 풀다, 쉬다','周末去泡个温泉，放松一下。','zhōumò qù pào ge wēnquán, fàngsōng yíxià.','주말에 온천 가서 좀 쉬어야지.'],
+['后悔','후회하다','我真后悔没早点儿告诉你。','wǒ zhēn hòuhuǐ méi zǎo diǎnr gàosu nǐ.','너한테 더 일찍 말 안 한 게 정말 후회돼.'],
+['害怕','무섭다','我一个人走夜路有点儿害怕。','wǒ yí ge rén zǒu yèlù yǒudiǎnr hàipà.','혼자 밤길 걷는 건 좀 무서워.'],
+['兴奋','신나다, 들뜨다','明天就要去旅行了，好兴奋！','míngtiān jiù yào qù lǚxíng le, hǎo xīngfèn!','내일 여행 간다니 너무 신나!'],
+['失望','실망하다','结果让我有点儿失望。','jiéguǒ ràng wǒ yǒudiǎnr shīwàng.','결과가 좀 실망스러워.'],
+['舒服多了','훨씬 개운하다','洗完澡舒服多了。','xǐ wán zǎo shūfu duō le.','샤워하고 나니까 훨씬 개운해.'],
+['想家','집이 그립다','来中国一个月了，有点儿想家。','lái Zhōngguó yí ge yuè le, yǒudiǎnr xiǎng jiā.','중국 온 지 한 달 됐는데, 집이 좀 그리워.'],
+['别着急','조급해하지 마','别着急，慢慢来。','bié zháojí, mànmàn lái.','조급해하지 마, 천천히 해.'],
+['有精神','기운이 나다','喝了杯咖啡，现在有精神了。','hē le bēi kāfēi, xiànzài yǒu jīngshen le.','커피 한 잔 마셨더니 이제 기운이 나.'],
+['好多了','훨씬 나아졌다','吃了药以后，我好多了。','chī le yào yǐhòu, wǒ hǎo duō le.','약 먹고 나서 훨씬 나아졌어.']],
+d:{t:'안색이 안 좋은 동료',l:[['A','你怎么了？脸色不太好。','nǐ zěnme le? liǎnsè bú tài hǎo.','왜 그래? 안색이 안 좋아.'],['B','昨晚没睡好，头有点儿疼。','zuówǎn méi shuì hǎo, tóu yǒudiǎnr téng.','어젯밤에 잠을 못 자서 머리가 좀 아파.'],['A','别太累了，早点儿回家休息吧。','bié tài lèi le, zǎo diǎnr huí jiā xiūxi ba.','너무 무리하지 말고 일찍 들어가 쉬어.'],['B','嗯，谢谢你关心。','ǹg, xièxie nǐ guānxīn.','응, 신경 써 줘서 고마워.']]}},
+{id:'ask',n:'부탁·사과·거절',c:[
+['帮我个忙','나 좀 도와주다','你能帮我个忙吗？','nǐ néng bāng wǒ ge máng ma?','나 좀 도와줄 수 있어?'],
+['麻烦你','번거롭겠지만 부탁해요','麻烦你帮我拿一下行李。','máfan nǐ bāng wǒ ná yíxià xíngli.','번거롭겠지만 짐 좀 들어 주세요.'],
+['不好意思','미안해요 (가벼운 사과)','不好意思，让你久等了。','bù hǎoyìsi, ràng nǐ jiǔ děng le.','미안해요, 오래 기다리게 했네요.'],
+['是我的错','내 잘못이야','对不起，这次是我的错。','duìbuqǐ, zhè cì shì wǒ de cuò.','미안해, 이번엔 내 잘못이야.'],
+['不是故意的','일부러 그런 게 아니다','我真的不是故意的，你别生气。','wǒ zhēn de bú shì gùyì de, nǐ bié shēngqì.','정말 일부러 그런 거 아니야, 화내지 마.'],
+['没关系','괜찮아','没关系，下次注意就行。','méi guānxi, xiàcì zhùyì jiù xíng.','괜찮아, 다음에 조심하면 돼.'],
+['恐怕不行','아마 안 될 것 같다','这个周末恐怕不行，我已经有约了。','zhège zhōumò kǒngpà bù xíng, wǒ yǐjīng yǒu yuē le.','이번 주말은 안 될 것 같아, 이미 약속이 있어.'],
+['考虑一下','생각해 보다','让我考虑一下再告诉你。','ràng wǒ kǎolǜ yíxià zài gàosu nǐ.','생각 좀 해 보고 알려 줄게.'],
+['下次吧','다음에 하자','今天太晚了，下次吧。','jīntiān tài wǎn le, xiàcì ba.','오늘은 너무 늦었어, 다음에 하자.'],
+['多亏了你','네 덕분이야','多亏了你，我才按时完成了。','duōkuī le nǐ, wǒ cái ànshí wánchéng le.','네 덕분에 제시간에 끝낼 수 있었어.'],
+['能不能','~해 줄 수 있어?','你能不能小声一点儿？','nǐ néng bu néng xiǎo shēng yìdiǎnr?','좀 조용히 해 줄 수 있어?'],
+['借我','나한테 빌려주다','能借我一下你的充电器吗？','néng jiè wǒ yíxià nǐ de chōngdiànqì ma?','충전기 좀 빌려줄 수 있어?'],
+['拜托','부탁해','拜托了，这件事只有你能帮我。','bàituō le, zhè jiàn shì zhǐyǒu nǐ néng bāng wǒ.','부탁해, 이 일은 너만 도와줄 수 있어.'],
+['请问','실례지만 (질문할 때)','请问，这附近有银行吗？','qǐngwèn, zhè fùjìn yǒu yínháng ma?','실례지만, 이 근처에 은행 있어요?'],
+['顺便','~하는 김에','你去超市的话，顺便帮我买瓶水。','nǐ qù chāoshì dehuà, shùnbiàn bāng wǒ mǎi píng shuǐ.','마트 가는 김에 물 한 병만 사다 줘.'],
+['对不起','미안해','对不起，我忘了你的生日。','duìbuqǐ, wǒ wàng le nǐ de shēngrì.','미안해, 네 생일을 깜빡했어.'],
+['原谅我','용서해 줘','这次原谅我吧，我保证不会再这样了。','zhè cì yuánliàng wǒ ba, wǒ bǎozhèng bú huì zài zhèyàng le.','이번만 용서해 줘, 다신 안 그럴게.'],
+['打扰了','실례했습니다','打扰了，我先走了。','dǎrǎo le, wǒ xiān zǒu le.','실례했습니다, 먼저 가 볼게요.'],
+['不用了','괜찮아요 (사양)','不用了，谢谢，我自己来。','búyòng le, xièxie, wǒ zìjǐ lái.','괜찮아요, 고마워요, 제가 할게요.'],
+['实在','정말로, 도저히','我实在没时间，真的不好意思。','wǒ shízài méi shíjiān, zhēn de bù hǎoyìsi.','정말 시간이 없어서, 너무 미안해.'],
+['帮不上忙','도움이 못 되다','这个我真的帮不上忙。','zhège wǒ zhēn de bāng bu shàng máng.','이건 내가 정말 도와줄 수가 없어.'],
+['别客气','사양하지 마, 별말을','别客气，我们是朋友嘛。','bié kèqi, wǒmen shì péngyou ma.','별말을, 우리 친구잖아.'],
+['让你费心了','신경 써 줘서 고마워','这么多事，让你费心了。','zhème duō shì, ràng nǐ fèixīn le.','이것저것 신경 써 줘서 고마워.'],
+['我来','내가 할게','你休息吧，碗我来洗。','nǐ xiūxi ba, wǎn wǒ lái xǐ.','너는 쉬어, 설거지는 내가 할게.'],
+['下不为例','이번만이야','好吧，这次就算了，下不为例。','hǎo ba, zhè cì jiù suàn le, xià bù wéi lì.','알았어, 이번엔 넘어갈게, 다음엔 안 돼.']],
+d:{t:'이사 도와줄래?',l:[['A','你能帮我个忙吗？我要搬家。','nǐ néng bāng wǒ ge máng ma? wǒ yào bānjiā.','나 좀 도와줄 수 있어? 이사하거든.'],['B','什么时候？','shénme shíhou?','언제?'],['A','这个星期六。','zhège xīngqīliù.','이번 토요일.'],['B','不好意思，那天恐怕不行。下次吧！','bù hǎoyìsi, nà tiān kǒngpà bù xíng. xiàcì ba!','미안, 그날은 안 될 것 같아. 다음에 도와줄게!']]}},
+{id:'meet',n:'약속·모임',c:[
+['有空','시간이 있다','你这周六有空吗？','nǐ zhè zhōuliù yǒu kòng ma?','이번 주 토요일에 시간 있어?'],
+['喝一杯','한잔하다','下班以后一起喝一杯吧？','xiàbān yǐhòu yìqǐ hē yì bēi ba?','퇴근하고 같이 한잔할래?'],
+['几点见','몇 시에 만나','我们几点见？在哪儿见？','wǒmen jǐ diǎn jiàn? zài nǎr jiàn?','우리 몇 시에, 어디서 만나?'],
+['不见不散','꼭 보자 (올 때까지 기다릴게)','那就七点，老地方，不见不散！','nà jiù qī diǎn, lǎo dìfang, bú jiàn bú sàn!','그럼 7시에 늘 거기서, 꼭 보자!'],
+['快到了','거의 다 왔다','我快到了，再等我五分钟。','wǒ kuài dào le, zài děng wǒ wǔ fēnzhōng.','거의 다 왔어, 5분만 더 기다려 줘.'],
+['迟到','늦다, 지각하다','路上堵车，我可能要迟到了。','lùshang dǔchē, wǒ kěnéng yào chídào le.','길이 막혀서 늦을 것 같아.'],
+['我请客','내가 한턱낼게','今天我请客，想吃什么随便点！','jīntiān wǒ qǐngkè, xiǎng chī shénme suíbiàn diǎn!','오늘은 내가 쏠게, 먹고 싶은 거 마음껏 시켜!'],
+['AA','더치페이','我们AA吧，这样大家都轻松。','wǒmen AA ba, zhèyàng dàjiā dōu qīngsōng.','우리 더치페이하자, 그게 다들 편해.'],
+['改天','다른 날로 미루다','今天有点儿急事，我们改天吧。','jīntiān yǒudiǎnr jíshì, wǒmen gǎitiān ba.','오늘 급한 일이 좀 있어서, 다른 날 하자.'],
+['聚一聚','한번 모이다','好久没见了，大家找时间聚一聚吧。','hǎojiǔ méi jiàn le, dàjiā zhǎo shíjiān jù yi jù ba.','오래 못 봤네, 다들 시간 내서 한번 모이자.'],
+['约了','약속했다','我跟朋友约了晚上七点。','wǒ gēn péngyou yuē le wǎnshang qī diǎn.','친구랑 저녁 7시에 약속했어.'],
+['方便','편하다, 괜찮다','你什么时候方便？','nǐ shénme shíhou fāngbiàn?','언제가 편해?'],
+['就这么定了','그렇게 정하자','那就这么定了，周六见！','nà jiù zhème dìng le, zhōuliù jiàn!','그럼 그렇게 정하자, 토요일에 봐!'],
+['来得及','늦지 않다','现在出发还来得及吗？','xiànzài chūfā hái lái de jí ma?','지금 출발해도 늦지 않을까?'],
+['出门','집을 나서다','我刚出门，大概半小时到。','wǒ gāng chūmén, dàgài bàn xiǎoshí dào.','방금 나왔어, 30분쯤이면 도착해.'],
+['我到了','나 도착했어','我到了，你在哪儿？','wǒ dào le, nǐ zài nǎr?','나 도착했어, 너 어디야?'],
+['订好','예약해 두다','我已经订好位子了。','wǒ yǐjīng dìng hǎo wèizi le.','자리 벌써 예약해 놨어.'],
+['带个朋友','친구를 데려가다','我可以带个朋友一起去吗？','wǒ kěyǐ dài ge péngyou yìqǐ qù ma?','친구 한 명 같이 데려가도 돼?'],
+['来不了','못 온다, 못 간다','不好意思，我今天来不了了。','bù hǎoyìsi, wǒ jīntiān lái bu liǎo le.','미안, 오늘 못 갈 것 같아.'],
+['放鸽子','바람맞히다','你可别放鸽子啊！','nǐ kě bié fàng gēzi a!','너 바람맞히면 안 돼!'],
+['干杯','건배','来，为我们的友谊干杯！','lái, wèi wǒmen de yǒuyì gānbēi!','자, 우리의 우정을 위해 건배!'],
+['随便点','편하게 시켜','吃什么都行，你随便点。','chī shénme dōu xíng, nǐ suíbiàn diǎn.','뭐든 괜찮아, 편하게 시켜.'],
+['送你','바래다주다','太晚了，我送你回家吧。','tài wǎn le, wǒ sòng nǐ huí jiā ba.','너무 늦었다, 집까지 바래다줄게.'],
+['下次再约','다음에 또 보자','今天很开心，下次再约！','jīntiān hěn kāixīn, xiàcì zài yuē!','오늘 즐거웠어, 다음에 또 만나자!'],
+['生日快乐','생일 축하해','生日快乐！这是给你的礼物。','shēngrì kuàilè! zhè shì gěi nǐ de lǐwù.','생일 축하해! 이건 너한테 주는 선물이야.']],
+d:{t:'약속 장소에서',l:[['A','你到了吗？','nǐ dào le ma?','도착했어?'],['B','我快到了，可能会晚五分钟。','wǒ kuài dào le, kěnéng huì wǎn wǔ fēnzhōng.','거의 다 왔어, 5분쯤 늦을 것 같아.'],['A','没事儿，我在门口等你。','méi shìr, wǒ zài ménkǒu děng nǐ.','괜찮아, 입구에서 기다릴게.'],['B','好的，今天我请客！','hǎo de, jīntiān wǒ qǐngkè!','알았어, 오늘은 내가 쏠게!']]}},
+{id:'trip',n:'여행·식당·쇼핑',c:[
+['多少钱','얼마예요','这件衣服多少钱？','zhè jiàn yīfu duōshao qián?','이 옷 얼마예요?'],
+['便宜一点','좀 싸게','太贵了，能便宜一点吗？','tài guì le, néng piányi yìdiǎn ma?','너무 비싸요, 좀 싸게 해 줄 수 있어요?'],
+['推荐','추천하다','你们店有什么推荐的菜？','nǐmen diàn yǒu shénme tuījiàn de cài?','이 가게 추천 메뉴가 뭐예요?'],
+['不要放','~을 넣지 마세요','不要放香菜，谢谢。','búyào fàng xiāngcài, xièxie.','고수는 넣지 말아 주세요, 감사합니다.'],
+['买单','계산하다','服务员，买单！','fúwùyuán, mǎidān!','여기요, 계산할게요!'],
+['打包','포장하다','剩下的帮我打包一下。','shèngxià de bāng wǒ dǎbāo yíxià.','남은 건 포장해 주세요.'],
+['扫码','QR 코드를 찍다','可以扫码付款吗？','kěyǐ sǎomǎ fùkuǎn ma?','QR 코드로 결제할 수 있어요?'],
+['在哪儿','어디에 있어요','请问，洗手间在哪儿？','qǐngwèn, xǐshǒujiān zài nǎr?','실례지만 화장실이 어디예요?'],
+['怎么走','어떻게 가요','去地铁站怎么走？','qù dìtiězhàn zěnme zǒu?','지하철역은 어떻게 가요?'],
+['退房','체크아웃하다','我明天早上八点退房。','wǒ míngtiān zǎoshang bā diǎn tuìfáng.','내일 아침 8시에 체크아웃할게요.'],
+['有没有','있어요?','有没有小一点儿的？','yǒu méiyǒu xiǎo yìdiǎnr de?','좀 더 작은 거 있어요?'],
+['试一下','한번 해 보다, 입어 보다','我可以试一下吗？','wǒ kěyǐ shì yíxià ma?','한번 입어 봐도 돼요?'],
+['就要这个','이걸로 할게요','好，就要这个吧。','hǎo, jiù yào zhège ba.','좋아요, 이걸로 할게요.'],
+['菜单','메뉴판','服务员，请给我们菜单。','fúwùyuán, qǐng gěi wǒmen càidān.','여기요, 메뉴판 좀 주세요.'],
+['不辣的','안 매운 것','这个菜辣不辣？我要不辣的。','zhège cài là bu là? wǒ yào bú là de.','이 요리 매워요? 안 매운 걸로 주세요.'],
+['一共','모두, 합계','一共多少钱？','yígòng duōshao qián?','전부 얼마예요?'],
+['发票','영수증 (증빙용)','麻烦开一张发票。','máfan kāi yì zhāng fāpiào.','영수증 한 장 끊어 주세요.'],
+['打车','택시를 타다','我们打车去吧，比较快。','wǒmen dǎchē qù ba, bǐjiào kuài.','택시 타고 가자, 그게 더 빨라.'],
+['停一下','세워 주세요','师傅，前面路口停一下。','shīfu, qiánmiàn lùkǒu tíng yíxià.','기사님, 앞 교차로에서 세워 주세요.'],
+['预订','예약하다','我在网上预订了一个房间。','wǒ zài wǎngshang yùdìng le yí ge fángjiān.','인터넷으로 방 하나 예약했어요.'],
+['寄存','맡기다','可以在这儿寄存行李吗？','kěyǐ zài zhèr jìcún xíngli ma?','여기에 짐을 맡길 수 있어요?'],
+['迷路','길을 잃다','我好像迷路了，这是哪儿？','wǒ hǎoxiàng mílù le, zhè shì nǎr?','길을 잃은 것 같아요, 여기가 어디예요?'],
+['拍张照','사진 한 장 찍다','能帮我们拍张照吗？','néng bāng wǒmen pāi zhāng zhào ma?','사진 한 장 찍어 주실 수 있어요?'],
+['排队','줄 서다','这家店要排队吗？','zhè jiā diàn yào páiduì ma?','이 가게 줄 서야 해요?'],
+['营业','영업하다','你们几点开始营业？','nǐmen jǐ diǎn kāishǐ yíngyè?','몇 시부터 영업해요?']],
+d:{t:'시장에서 흥정',l:[['A','老板，这个多少钱？','lǎobǎn, zhège duōshao qián?','사장님, 이거 얼마예요?'],['B','一百二。','yìbǎi èr.','120위안이요.'],['A','太贵了，便宜一点儿吧。','tài guì le, piányi yìdiǎnr ba.','너무 비싸요, 좀 싸게 해 주세요.'],['B','好吧，一百块给你。','hǎo ba, yìbǎi kuài gěi nǐ.','알았어요, 100위안에 드릴게요.']]}},
+{id:'work',n:'일·전화',c:[
+['喂','여보세요','喂，你好，请问是李经理吗？','wéi, nǐ hǎo, qǐngwèn shì Lǐ jīnglǐ ma?','여보세요, 이 매니저님 되시나요?'],
+['请稍等','잠시만 기다려 주세요','请稍等，我帮您转接。','qǐng shāo děng, wǒ bāng nín zhuǎnjiē.','잠시만요, 연결해 드릴게요.'],
+['听不清楚','잘 안 들리다','信号不好，我听不清楚。','xìnhào bù hǎo, wǒ tīng bu qīngchu.','신호가 안 좋아서 잘 안 들려요.'],
+['打给你','너한테 전화하다','我在开会，等会儿打给你。','wǒ zài kāihuì, děng huìr dǎ gěi nǐ.','회의 중이라 이따 전화할게.'],
+['开会','회의하다','下午三点开会，别忘了。','xiàwǔ sān diǎn kāihuì, bié wàng le.','오후 3시에 회의야, 잊지 마.'],
+['加班','야근하다','这个星期天天加班，太累了。','zhège xīngqī tiāntiān jiābān, tài lèi le.','이번 주는 매일 야근해서 너무 피곤해.'],
+['截止','마감하다','报告什么时候截止？','bàogào shénme shíhou jiézhǐ?','보고서 마감이 언제예요?'],
+['发邮件','메일을 보내다','我把资料发邮件给你。','wǒ bǎ zīliào fā yóujiàn gěi nǐ.','자료를 메일로 보내 드릴게요.'],
+['确认一下','확인해 보다','我确认一下再联系您。','wǒ quèrèn yíxià zài liánxì nín.','확인해 보고 다시 연락드릴게요.'],
+['辛苦了','수고했어요','今天大家辛苦了，早点儿回去休息吧。','jīntiān dàjiā xīnkǔ le, zǎo diǎnr huíqu xiūxi ba.','오늘 다들 수고했어요, 일찍 들어가 쉬세요.'],
+['请假','휴가를 내다','我明天要请假去医院。','wǒ míngtiān yào qǐngjià qù yīyuàn.','내일 병원 가려고 휴가 내야 해요.'],
+['交','제출하다','这个方案明天之前要交。','zhège fāng\'àn míngtiān zhīqián yào jiāo.','이 방안은 내일 전까지 제출해야 해요.'],
+['安排','일정을 잡다','我来安排一下会议时间。','wǒ lái ānpái yíxià huìyì shíjiān.','제가 회의 시간을 잡을게요.'],
+['负责','담당하다','这个项目由谁负责？','zhège xiàngmù yóu shéi fùzé?','이 프로젝트는 누가 담당해요?'],
+['来不及','시간이 모자라다','时间太紧了，恐怕来不及。','shíjiān tài jǐn le, kǒngpà lái bu jí.','시간이 너무 빠듯해서 못 맞출 것 같아요.'],
+['推迟','미루다, 연기하다','会议推迟到下周一了。','huìyì tuīchí dào xià zhōuyī le.','회의가 다음 주 월요일로 미뤄졌어요.'],
+['汇报','보고하다','我下午向老板汇报一下进度。','wǒ xiàwǔ xiàng lǎobǎn huìbào yíxià jìndù.','오후에 사장님께 진행 상황을 보고할게요.'],
+['留言','메시지를 남기다','他不在，您要留言吗？','tā bú zài, nín yào liúyán ma?','그분 안 계신데, 메시지 남기시겠어요?'],
+['回个电话','회신 전화하다','请让他给我回个电话。','qǐng ràng tā gěi wǒ huí ge diànhuà.','그분께 저한테 전화 좀 달라고 전해 주세요.'],
+['打错了','전화를 잘못 걸었다','不好意思，您打错了。','bù hǎoyìsi, nín dǎ cuò le.','죄송하지만 잘못 거셨어요.'],
+['附件','첨부 파일','详细内容请看附件。','xiángxì nèiróng qǐng kàn fùjiàn.','자세한 내용은 첨부 파일을 확인해 주세요.'],
+['尽快','되도록 빨리','收到后请尽快回复。','shōudào hòu qǐng jǐnkuài huífù.','받으시면 최대한 빨리 회신 부탁드려요.'],
+['同事','동료','我和同事一起吃午饭。','wǒ hé tóngshì yìqǐ chī wǔfàn.','동료랑 같이 점심 먹어요.'],
+['出差','출장 가다','我下周去上海出差。','wǒ xià zhōu qù Shànghǎi chūchāi.','다음 주에 상하이로 출장 가요.'],
+['合作愉快','함께 일해서 즐겁다 (협업 인사)','希望我们合作愉快！','xīwàng wǒmen hézuò yúkuài!','함께 즐겁게 일할 수 있길 바랍니다!']],
+d:{t:'업무 전화',l:[['A','喂，你好，请问是王经理吗？','wéi, nǐ hǎo, qǐngwèn shì Wáng jīnglǐ ma?','여보세요, 왕 매니저님이세요?'],['B','是我。请问您是哪位？','shì wǒ. qǐngwèn nín shì nǎ wèi?','네, 접니다. 누구시죠?'],['A','我是韩国公司的小金。','wǒ shì Hánguó gōngsī de Xiǎo Jīn.','한국 회사의 김입니다.'],['B','不好意思，我在开会，等会儿打给你。','bù hǎoyìsi, wǒ zài kāihuì, děng huìr dǎ gěi nǐ.','죄송해요, 회의 중이라 이따 전화드릴게요.']]}},
+{id:'think',n:'의견·토론',c:[
+['我觉得','내 생각에는','我觉得这个办法不错。','wǒ juéde zhège bànfǎ búcuò.','내 생각엔 이 방법 괜찮은 것 같아.'],
+['同意','동의하다','我同意你的看法。','wǒ tóngyì nǐ de kànfǎ.','네 생각에 동의해.'],
+['不太同意','별로 동의하지 않다','这一点我不太同意。','zhè yì diǎn wǒ bú tài tóngyì.','이 부분은 저는 별로 동의하지 않아요.'],
+['有道理','일리가 있다','你说得也有道理。','nǐ shuō de yě yǒu dàolǐ.','네 말도 일리가 있어.'],
+['看情况','상황에 따라','去不去要看情况。','qù bu qù yào kàn qíngkuàng.','갈지 말지는 상황 봐서 정할게.'],
+['比如说','예를 들면','比如说，我们可以先做个小测试。','bǐrú shuō, wǒmen kěyǐ xiān zuò ge xiǎo cèshì.','예를 들면 먼저 작은 테스트를 해 볼 수 있어요.'],
+['说实话','솔직히 말하면','说实话，我不太喜欢这个设计。','shuō shíhuà, wǒ bú tài xǐhuan zhège shèjì.','솔직히 말하면 이 디자인은 별로예요.'],
+['什么意思','무슨 뜻','你这话是什么意思？','nǐ zhè huà shì shénme yìsi?','그 말 무슨 뜻이야?'],
+['一方面','한편으로는','一方面价格便宜，另一方面质量也不错。','yì fāngmiàn jiàgé piányi, lìng yì fāngmiàn zhìliàng yě búcuò.','한편으론 가격이 싸고, 또 한편으론 품질도 괜찮아요.'],
+['总之','어쨌든, 결론적으로','总之，我们先试试看吧。','zǒngzhī, wǒmen xiān shìshi kàn ba.','어쨌든 우선 한번 해 봅시다.'],
+['在我看来','내가 보기엔','在我看来，这个问题不难解决。','zài wǒ kànlái, zhège wèntí bù nán jiějué.','내가 보기엔 이 문제는 어렵지 않게 해결할 수 있어.'],
+['你说呢','네 생각은 어때?','我们周末去爬山，你说呢？','wǒmen zhōumò qù páshān, nǐ shuō ne?','주말에 등산 가는 거 어때?'],
+['不一定','꼭 그렇진 않다','贵的东西不一定好。','guì de dōngxi bù yídìng hǎo.','비싼 게 꼭 좋은 건 아니야.'],
+['我的意思是','내 말은','我的意思是，我们应该再等等。','wǒ de yìsi shì, wǒmen yīnggāi zài děngdeng.','내 말은 우리가 좀 더 기다려야 한다는 거야.'],
+['问题是','문제는','想法很好，问题是没有钱。','xiǎngfǎ hěn hǎo, wèntí shì méiyǒu qián.','아이디어는 좋은데, 문제는 돈이 없다는 거야.'],
+['反正','어차피','反正明天没事，我们去看电影吧。','fǎnzhèng míngtiān méi shì, wǒmen qù kàn diànyǐng ba.','어차피 내일 할 일 없으니까 영화 보러 가자.'],
+['其实','사실은','其实我也不太清楚。','qíshí wǒ yě bú tài qīngchu.','사실 나도 잘 몰라.'],
+['不管怎么说','어찌 됐든','不管怎么说，安全第一。','bùguǎn zěnme shuō, ānquán dì yī.','어찌 됐든 안전이 제일이야.'],
+['除了','~ 말고도','除了价格，我们还要考虑质量。','chúle jiàgé, wǒmen hái yào kǎolǜ zhìliàng.','가격 말고도 품질도 고려해야 해요.'],
+['关键是','핵심은','关键是我们要先做好计划。','guānjiàn shì wǒmen yào xiān zuò hǎo jìhuà.','핵심은 우리가 먼저 계획을 잘 세우는 거야.'],
+['这样吧','이렇게 하자','这样吧，我们各让一步。','zhèyàng ba, wǒmen gè ràng yí bù.','이렇게 하자, 서로 한 발씩 양보하는 걸로.'],
+['有可能','그럴 수도 있다','你说的有可能，但我不太确定。','nǐ shuō de yǒu kěnéng, dàn wǒ bú tài quèdìng.','네 말이 맞을 수도 있지만, 난 확신이 없어.'],
+['换个角度','관점을 바꾸다','换个角度想，这也是个机会。','huàn ge jiǎodù xiǎng, zhè yě shì ge jīhuì.','관점을 바꿔 생각하면 이것도 기회야.'],
+['我承认','인정해','我承认我刚才说得太过分了。','wǒ chéngrèn wǒ gāngcái shuō de tài guòfèn le.','아까 내가 말이 좀 심했던 건 인정해.'],
+['那倒是','그건 그렇지','那倒是，早点儿出发比较好。','nà dàoshì, zǎo diǎnr chūfā bǐjiào hǎo.','그건 그래, 일찍 출발하는 게 낫겠다.']],
+d:{t:'회의 중 의견 차이',l:[['A','我觉得这个方案不错。','wǒ juéde zhège fāng\'àn búcuò.','이 방안 괜찮은 것 같아요.'],['B','我不太同意，成本太高了。','wǒ bú tài tóngyì, chéngběn tài gāo le.','저는 생각이 달라요, 비용이 너무 높아요.'],['A','你说得也有道理。','nǐ shuō de yě yǒu dàolǐ.','그 말도 일리가 있네요.'],['B','总之，我们再想想吧。','zǒngzhī, wǒmen zài xiǎngxiang ba.','어쨌든 좀 더 생각해 봐요.']]}},
+{id:'life',n:'생활·건강·돈',c:[
+['感冒','감기에 걸리다','我感冒了，嗓子有点儿疼。','wǒ gǎnmào le, sǎngzi yǒudiǎnr téng.','감기 걸려서 목이 좀 아파.'],
+['发烧','열이 나다','孩子发烧了，我得去趟医院。','háizi fāshāo le, wǒ děi qù tàng yīyuàn.','아이가 열이 나서 병원에 가 봐야 해.'],
+['锻炼','운동하다','我每天早上锻炼半个小时。','wǒ měitiān zǎoshang duànliàn bàn ge xiǎoshí.','나는 매일 아침 30분씩 운동해.'],
+['减肥','다이어트하다','我在减肥，晚上不吃饭。','wǒ zài jiǎnféi, wǎnshang bù chī fàn.','다이어트 중이라 저녁은 안 먹어.'],
+['手头','주머니 사정 (手头紧: 빠듯하다)','这个月手头有点儿紧。','zhège yuè shǒutóu yǒudiǎnr jǐn.','이번 달은 주머니 사정이 좀 빠듯해.'],
+['性价比','가성비','这家店性价比很高。','zhè jiā diàn xìngjiàbǐ hěn gāo.','이 가게는 가성비가 좋아.'],
+['发工资','월급이 나오다','下周五发工资，再忍几天。','xià zhōuwǔ fā gōngzī, zài rěn jǐ tiān.','다음 주 금요일에 월급 나오니까 며칠만 더 버티자.'],
+['快递','택배','我的快递到了，我下楼拿一下。','wǒ de kuàidì dào le, wǒ xià lóu ná yíxià.','내 택배 왔어, 내려가서 가져올게.'],
+['省钱','돈을 아끼다','为了省钱，我每天自己带饭。','wèile shěng qián, wǒ měitiān zìjǐ dài fàn.','돈 아끼려고 매일 도시락을 싸 와.'],
+['好好休息','푹 쉬다','你脸色不好，好好休息一下吧。','nǐ liǎnsè bù hǎo, hǎohǎo xiūxi yíxià ba.','안색이 안 좋아, 푹 좀 쉬어.'],
+['拉肚子','배탈 나다','我昨天吃坏了，一直拉肚子。','wǒ zuótiān chī huài le, yìzhí lā dùzi.','어제 뭘 잘못 먹었는지 계속 배탈이 나.'],
+['看病','진료를 받다','你不舒服就去看病吧。','nǐ bù shūfu jiù qù kànbìng ba.','몸이 안 좋으면 병원 가 봐.'],
+['吃药','약을 먹다','记得饭后吃药。','jìde fàn hòu chī yào.','식후에 약 먹는 거 잊지 마.'],
+['早睡早起','일찍 자고 일찍 일어나다','为了健康，我要早睡早起。','wèile jiànkāng, wǒ yào zǎo shuì zǎo qǐ.','건강을 위해서 일찍 자고 일찍 일어날 거야.'],
+['打八折','20% 할인하다','这件衣服打八折。','zhè jiàn yīfu dǎ bā zhé.','이 옷은 20% 할인해요.'],
+['划算','이득이다, 싸게 잘 샀다','买一送一，太划算了！','mǎi yī sòng yī, tài huásuàn le!','하나 사면 하나 더 줘, 완전 이득이야!'],
+['存钱','돈을 모으다','我在存钱买房。','wǒ zài cún qián mǎi fáng.','집 사려고 돈 모으는 중이야.'],
+['房租','월세','这里房租太贵了。','zhèlǐ fángzū tài guì le.','여기 월세 너무 비싸.'],
+['点外卖','배달 음식을 시키다','今天不想做饭，点外卖吧。','jīntiān bù xiǎng zuò fàn, diǎn wàimài ba.','오늘은 요리하기 싫다, 배달 시키자.'],
+['收拾','정리하다','周末我要收拾一下房间。','zhōumò wǒ yào shōushi yíxià fángjiān.','주말에 방 좀 정리해야겠어.'],
+['洗衣服','빨래하다','天气好，正好洗衣服。','tiānqì hǎo, zhènghǎo xǐ yīfu.','날씨 좋네, 빨래하기 딱 좋다.'],
+['体检','건강검진','你今年做体检了吗？','nǐ jīnnián zuò tǐjiǎn le ma?','올해 건강검진 받았어?'],
+['胖了','살쪘다','过了个年，我又胖了三斤。','guò le ge nián, wǒ yòu pàng le sān jīn.','설 지나고 또 1.5kg 쪘어.'],
+['信用卡','신용카드','这里能用信用卡吗？','zhèlǐ néng yòng xìnyòngkǎ ma?','여기 신용카드 돼요?'],
+['戒烟','담배를 끊다','我决定从今天开始戒烟。','wǒ juédìng cóng jīntiān kāishǐ jièyān.','오늘부터 담배 끊기로 했어.']],
+d:{t:'헬스장 이야기',l:[['A','你最近在减肥吗？','nǐ zuìjìn zài jiǎnféi ma?','요즘 다이어트해?'],['B','对，每天去健身房锻炼。','duì, měitiān qù jiànshēnfáng duànliàn.','응, 매일 헬스장 가서 운동해.'],['A','健身卡贵不贵？','jiànshēnkǎ guì bu guì?','헬스장 회원권 비싸?'],['B','还好，性价比挺高的。','hái hǎo, xìngjiàbǐ tǐng gāo de.','괜찮아, 가성비 꽤 좋아.']]}},
+{id:'drama',n:'중드 핵심 문장',c:[
+['你听我解释','내 말 좀 들어 봐 (해명할게)','不是你想的那样，你听我解释！','bú shì nǐ xiǎng de nàyàng, nǐ tīng wǒ jiěshì!','네가 생각하는 그런 거 아니야, 내 말 좀 들어 봐!'],
+['站住','거기 서','你给我站住！话还没说完呢！','nǐ gěi wǒ zhànzhù! huà hái méi shuō wán ne!','거기 서! 아직 얘기 안 끝났어!'],
+['关你什么事','너랑 무슨 상관이야','我去哪儿，关你什么事？','wǒ qù nǎr, guān nǐ shénme shì?','내가 어디 가든 너랑 무슨 상관이야?'],
+['是不是傻','바보 아니야?','你是不是傻？这都不知道？','nǐ shì bu shì shǎ? zhè dōu bù zhīdào?','너 바보야? 이것도 몰라?'],
+['认真的','진심이다','我是认真的，嫁给我吧。','wǒ shì rènzhēn de, jià gěi wǒ ba.','나 진심이야, 나랑 결혼해 줘.'],
+['算了','됐어, 그만두자','算了，我不想再吵了。','suàn le, wǒ bù xiǎng zài chǎo le.','됐어, 더 이상 싸우고 싶지 않아.'],
+['到底','도대체','你到底想怎么样？','nǐ dàodǐ xiǎng zěnmeyàng?','도대체 어쩌라는 거야?'],
+['等你','너를 기다리다','不管多久，我都会等你。','bùguǎn duō jiǔ, wǒ dōu huì děng nǐ.','얼마가 걸리든 기다릴게.'],
+['都怪我','다 내 탓이다','都怪我，是我没保护好你。','dōu guài wǒ, shì wǒ méi bǎohù hǎo nǐ.','다 내 탓이야, 내가 널 제대로 지켜 주지 못했어.'],
+['相信我','나를 믿어','相信我，一切交给我。','xiāngxìn wǒ, yíqiè jiāo gěi wǒ.','나를 믿어, 다 나한테 맡겨.'],
+['放开我','이거 놔','放开我！我自己能走！','fàngkāi wǒ! wǒ zìjǐ néng zǒu!','놔! 나 혼자 걸을 수 있어!'],
+['滚','꺼져 (아주 센 말)','你给我滚！我不想再看见你！','nǐ gěi wǒ gǔn! wǒ bù xiǎng zài kànjiàn nǐ!','꺼져! 다시는 보고 싶지 않아!'],
+['我不管','몰라, 상관없어 (막무가내)','我不管，你今天必须陪我！','wǒ bù guǎn, nǐ jīntiān bìxū péi wǒ!','몰라, 오늘은 무조건 나랑 있어야 해!'],
+['你变了','너 변했어','你变了，以前你不是这样的。','nǐ biàn le, yǐqián nǐ bú shì zhèyàng de.','너 변했어, 예전엔 이렇지 않았잖아.'],
+['分手','헤어지다','我们分手吧，这样对大家都好。','wǒmen fēnshǒu ba, zhèyàng duì dàjiā dōu hǎo.','우리 헤어지자, 그게 서로에게 좋아.'],
+['喜欢你','널 좋아해','其实我喜欢你很久了。','qíshí wǒ xǐhuan nǐ hěn jiǔ le.','사실 나 오래전부터 널 좋아했어.'],
+['别走','가지 마','别走，留下来陪我好吗？','bié zǒu, liú xiàlai péi wǒ hǎo ma?','가지 마, 내 곁에 있어 주면 안 돼?'],
+['骗我','나를 속이다','你为什么要骗我？','nǐ wèishénme yào piàn wǒ?','왜 나를 속였어?'],
+['再给我一次机会','한 번만 더 기회를 줘','我错了，你再给我一次机会吧。','wǒ cuò le, nǐ zài gěi wǒ yí cì jīhuì ba.','내가 잘못했어, 한 번만 더 기회를 줘.'],
+['来不及了','시간이 없어, 늦었어','快跑！来不及了！','kuài pǎo! lái bu jí le!','빨리 뛰어! 시간 없어!'],
+['出事了','큰일 났다, 사고가 났다','不好了，出事了！','bù hǎo le, chū shì le!','큰일 났어, 사고가 났어!'],
+['有我在','내가 있잖아','别怕，有我在。','bié pà, yǒu wǒ zài.','무서워하지 마, 내가 있잖아.'],
+['凭什么','무슨 자격으로, 내가 왜','凭什么让我道歉？','píng shénme ràng wǒ dàoqiàn?','내가 왜 사과해야 하는데?'],
+['我会负责的','내가 책임질게','你放心，我会负责的。','nǐ fàngxīn, wǒ huì fùzé de.','걱정 마, 내가 책임질게.'],
+['一辈子','평생','我想和你在一起一辈子。','wǒ xiǎng hé nǐ zài yìqǐ yíbèizi.','너랑 평생 함께하고 싶어.']],
+d:{t:'드라마 속 다툼',l:[['A','你给我站住！','nǐ gěi wǒ zhànzhù!','거기 서!'],['B','放开我！关你什么事？','fàngkāi wǒ! guān nǐ shénme shì?','놔! 너랑 무슨 상관인데?'],['A','你听我解释，我是认真的。','nǐ tīng wǒ jiěshì, wǒ shì rènzhēn de.','내 말 좀 들어 봐, 나 진심이야.'],['B','算了吧，我不想听。','suàn le ba, wǒ bù xiǎng tīng.','됐어, 듣고 싶지 않아.']]}}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hl=(s,k)=>{const e=esc(s),ek=esc(k);return ek&&e.includes(ek)?e.split(ek).join('<mark>'+ek+'</mark>'):e};
+const dk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const GOAL=10;
+let S={lv:{},seen:{},star:{},custom:[],days:{},today:null,rate:1,reps:1,voice:'buttery',gap:true,hz:false,py:false,ko:false,vpy:true,vko:true};
+try{const v=JSON.parse(localStorage.getItem('zhdeck3')||'null');if(v)S=Object.assign(S,v)}catch(e){}
+let ref=null,saveT=null,sample=null,tts=null,dict=null;
+const inClaude=!!(window.claude&&window.claude.use);
+let srOK=!inClaude;
+function save(){
+  try{localStorage.setItem('zhdeck3',JSON.stringify(S))}catch(e){}
+  if(ref){clearTimeout(saveT);saveT=setTimeout(()=>{try{Promise.resolve(ref.set(JSON.parse(JSON.stringify(S)))).catch(()=>{})}catch(e){}},1200)}
+}
+function cats(){return S.custom.length?CATS.concat([{id:'my',n:'내 문장',c:S.custom.map(x=>[x.chunk||x.zh,x.mean||x.ko,x.zh,x.py,x.ko])}]):CATS}
+function cards(c){return c.c.map((x,i)=>({id:c.id+'-'+i,chunk:x[0],mean:x[1],zh:x[2],py:x[3],ko:x[4],cat:c}))}
+let ALL=[],BY={};
+function rebuild(){ALL=cats().flatMap(cards);BY={};ALL.forEach(c=>BY[c.id]=c);$('ver').textContent='핵심 표현 '+ALL.length}
+const lv=c=>S.lv[c.id]||0;
+const catOf=id=>cats().find(c=>c.id===id)||CATS[0];
+const LV=['새 표현','학습 중','거의 앎','익힘','완벽'];
+rebuild();
+
+/* ---------- audio ---------- */
+let run=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const gap=t=>Math.max(1500,t.length*380/S.rate);
+async function say(text,o={}){
+  const zh=(o.lang||'zh')==='zh',rate=zh?S.rate:1;
+  if(tts){try{await tts.speak(text,{language:zh?'zh-CN':'ko',rate,voice:o.voice||S.voice});return}catch(e){if(!(e&&e.code==='not_granted'))return;tts=null;fillVoices()}}
+  await new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=zh?'zh-CN':'ko-KR';u.rate=rate*.95;
+    if(zh&&sysVoices.length){const pick=sysVoices.find(v=>v.name===S.sysVoice)||sysVoices[0];u.voice=o.voice==='airy'?(sysVoices.find(v=>v!==pick)||pick):pick}
+    if(o.voice==='airy')u.pitch=1.25;u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){res()}});
+}
+/* 브라우저 기본 음성(Claude 밖에서 열었을 때) */
+let sysVoices=[];
+function loadVoices(){try{sysVoices=speechSynthesis.getVoices().filter(v=>/^zh/i.test(v.lang)).sort((a,b)=>(b.lang==='zh-CN')-(a.lang==='zh-CN'))}catch(e){sysVoices=[]}if(!tts)fillVoices()}
+function fillVoices(){const s=$('shVoice');if(!s)return;
+  s.innerHTML='<option value="">기본 중국어 목소리</option>'+sysVoices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');s.value=S.sysVoice||''}
+try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
+function stopAll(){run++;if(rec&&rec.sr){const r=rec.sr;rec=null;try{r.abort()}catch(e){}}setLive('','');vid.mode='';vid.speaking='';vid.turn=false;try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+
+/* ---------- tabs ---------- */
+let tab='shadow';
+function go(t){stopAll();tab=t;['shadow','today','video','list'].forEach(x=>$('t-'+x).hidden=x!==t);
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));renderCur();scrollTo(0,0)}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+function renderCur(){renderHeader();({shadow:renderShadow,today:renderToday,video:renderVideo,list:renderList})[tab]()}
+function streak(){let n=0;const d=new Date();if(!S.days[dk(d)])d.setDate(d.getDate()-1);while(S.days[dk(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function renderHeader(){
+  ensureToday();const rev=ALL.filter(c=>S.seen[c.id]&&lv(c)<3).length,left=S.today.ids.filter(id=>!S.today.done.includes(id)).length;
+  $('stat').innerHTML=`복습 <b>${rev}</b> · 오늘 남은 표현 <b>${left}</b> · 연속 <b>${streak()}</b>일`;
+}
+
+/* ---------- shadowing ---------- */
+const sh={cat:CATS[0].id,set:0,mode:'',id:''};
+function chipRow(el,cur,list){el.innerHTML=list.map(c=>`<button class="chip" data-c="${esc(c.id)}" aria-pressed="${c.id===cur}">${esc(c.n)}</button>`).join('')}
+function setCards(){const all=cards(catOf(sh.cat));const n=Math.ceil(all.length/10)||1;sh.set=Math.min(sh.set,n-1);return all.slice(sh.set*10,sh.set*10+10)}
+function renderShadow(){
+  chipRow($('shCats'),sh.cat,cats());
+  const all=cards(catOf(sh.cat)),n=Math.ceil(all.length/10)||1;
+  $('shSet').innerHTML=Array.from({length:n},(_,i)=>`<option value="${i}" ${i===sh.set?'selected':''}>세트 ${i+1} (${i*10+1}–${Math.min(all.length,i*10+10)})</option>`).join('');
+  $('shRate').value=String(S.rate);$('shReps').value=String(S.reps);$('shVoice').value=tts?S.voice:(S.sysVoice||'');
+  $('cGap').checked=S.gap;$('cZh').checked=S.hz;$('cPy').checked=S.py;$('cKo').checked=S.ko;
+  const L=$('shList');L.className='cards'+(S.hz?' hz-hide':'')+(S.py?' py-hide':'')+(S.ko?' ko-hide':'');
+  L.innerHTML=setCards().map(c=>`<article class="sc" data-id="${esc(c.id)}"><span class="badge l${lv(c)}">${LV[lv(c)]}</span>
+    <span class="tag"><b>${esc(c.chunk)}</b> · ${esc(c.mean)}</span>
+    <p class="zh hz">${hl(c.zh,c.chunk)}</p><p class="py">${esc(c.py)}</p><p class="ko">${esc(c.ko)}</p>
+    <div class="acts"><button class="btn pri" data-a="play">▶ 듣기</button><button class="btn" data-a="loop">↻ 구간 반복</button><button class="btn" data-a="follow">● 따라 말하기</button></div>
+    <div class="res" hidden></div></article>`).join('');
+  setLive(sh.mode,sh.id);
+}
+function setLive(mode,id){
+  sh.mode=mode;sh.id=id;
+  document.querySelectorAll('#shList .sc').forEach(el=>{const on=!!mode&&el.dataset.id===id;el.classList.toggle('live',on);
+    const lp=el.querySelector('[data-a=loop]');if(lp){lp.classList.toggle('on',on&&mode==='loop');lp.textContent=on&&mode==='loop'?'■ 반복 멈춤':'↻ 구간 반복'}
+    const fl=el.querySelector('[data-a=follow]');if(fl){const r=on&&mode==='rec';fl.classList.toggle('on',r);fl.textContent=r?'■ 말하기 끝':'● 따라 말하기'}});
+  const r=$('shRun');if(r){r.textContent=mode==='run'?'▶ 연속 쉐도잉 중…':'▶ 연속 쉐도잉'}
+}
+$('shCats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){stopAll();sh.cat=b.dataset.c;sh.set=0;renderShadow()}};
+$('shSet').onchange=e=>{stopAll();sh.set=+e.target.value;renderShadow()};
+$('shRate').onchange=e=>{S.rate=+e.target.value;try{tts&&tts.setRate&&tts.setRate(S.rate)}catch(x){}save()};
+$('shReps').onchange=e=>{S.reps=+e.target.value;save()};
+$('shVoice').onchange=e=>{if(tts)S.voice=e.target.value;else S.sysVoice=e.target.value;save()};
+[['cGap','gap'],['cZh','hz'],['cPy','py'],['cKo','ko']].forEach(([id,k])=>$(id).onchange=e=>{S[k]=e.target.checked;save();renderShadow()});
+$('shAddT').onclick=()=>{$('addBox').hidden=!$('addBox').hidden;if(!$('addBox').hidden)$('addIn').focus()};
+$('shStop').onclick=()=>{stopAll();if(dict)dict.stop().catch(()=>{})};
+$('shList').onclick=e=>{
+  const art=e.target.closest('.sc');if(!art)return;const c=BY[art.dataset.id];
+  const b=e.target.closest('[data-a]');
+  if(!b){if(e.target.closest('.zh,.py,.ko'))art.classList.toggle('show');return}
+  const a=b.dataset.a;
+  if(a==='play')playOne(c);else if(a==='loop')loopOne(c);else if(a==='follow')follow(c,art);
+};
+function mark(c){S.seen[c.id]=S.seen[c.id]||Date.now();save()}
+async function playOne(c){stopAll();const my=run;setLive('play',c.id);await say(c.zh);if(my===run)setLive('','');mark(c)}
+async function loopOne(c){
+  if(sh.mode==='loop'&&sh.id===c.id){stopAll();return}
+  stopAll();const my=run;setLive('loop',c.id);
+  while(my===run){await say(c.zh);if(my!==run)break;await wait(S.gap?gap(c.zh):700)}
+  mark(c);
+}
+$('shRun').onclick=async()=>{
+  if(sh.mode==='run'){stopAll();return}
+  const list=setCards();let i=Math.max(0,list.findIndex(c=>c.id===sh.id));stopAll();const my=run;
+  for(;i<list.length&&my===run;i++){
+    const c=list[i];setLive('run',c.id);const el=document.querySelector(`#shList [data-id="${CSS.escape(c.id)}"]`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
+    for(let k=0;k<S.reps&&my===run;k++){await say(c.zh);if(my!==run)break;await wait(S.gap?gap(c.zh):600)}
+    if(my===run)mark(c);
+  }
+  if(my===run){setLive('','');renderHeader()}
+};
+
+/* 따라 말하기: 마이크(받아쓰기)가 되면 일치율 확인, 아니면 들은 뒤 따라 말할 시간 주기 */
+let rec=null;
+function lcs(a,b){const m=a.length,n=b.length;if(!m||!n)return 0;let p=new Array(n+1).fill(0);for(let i=1;i<=m;i++){const q=new Array(n+1).fill(0);for(let j=1;j<=n;j++)q[j]=a[i-1]===b[j-1]?p[j-1]+1:Math.max(p[j],q[j-1]);p=q}return p[n]}
+const clean=s=>s.replace(/[^㐀-鿿A-Za-z0-9]/g,'');
+async function follow(c,art){
+  const box=art.querySelector('.res');box.hidden=false;
+  if(dict){
+    if(rec&&rec.id===c.id){dict.stop().catch(()=>{});return}
+    stopAll();rec={id:c.id,box,target:c.zh,text:'',part:''};setLive('rec',c.id);
+    box.textContent='듣고 있어요… 중국어로 말한 뒤 "말하기 끝"을 누르세요';
+    dict.start().catch(e=>{rec=null;setLive('','');box.textContent=e&&e.code==='not_granted'?'마이크가 허용되지 않아 듣기 모드로 연습해요.':'마이크를 시작하지 못했어요. 다시 눌러 주세요.';if(e&&e.code==='not_granted')dict=null});
+    return;
+  }
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR&&srOK){
+    if(rec&&rec.sr&&rec.id===c.id){try{rec.sr.stop()}catch(e){}return}
+    stopAll();const r=new SR();r.lang='zh-CN';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+    rec={id:c.id,box,target:c.zh,text:'',part:'',sr:r};setLive('rec',c.id);box.textContent='듣고 있어요… 중국어로 말해 보세요';
+    r.onresult=e=>{if(!rec||rec.sr!==r)return;let f='',p='';for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)f+=t;else p+=t}rec.text=f;rec.part=p;box.textContent='들리는 말: '+(f+p)};
+    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){srOK=false;if(rec&&rec.sr===r){rec=null;setLive('','');box.textContent='마이크를 쓸 수 없어요. 다시 누르면 듣고 따라 말하는 모드로 연습해요.'}}};
+    r.onend=()=>{if(rec&&rec.sr===r)finishRec()};
+    try{r.start()}catch(e){rec=null;srOK=false;setLive('','');box.textContent='마이크를 시작하지 못했어요. 다시 눌러 주세요.'}
+    return;
+  }
+  stopAll();const my=run;setLive('play',c.id);box.textContent='먼저 들어 보세요…';await say(c.zh);if(my!==run)return;
+  box.textContent='지금 따라 말해 보세요!';await wait(gap(c.zh)*1.2);if(my!==run)return;
+  box.textContent='한 번 더 들어 보고 비교해 보세요.';await say(c.zh);if(my===run){setLive('','');box.textContent='잘했어요! 여러 번 반복할수록 입에 붙어요.';mark(c)}
+}
+function finishRec(){
+  if(!rec)return;const r=rec;rec=null;setLive('','');
+  const got=(r.text+' '+r.part).trim(),t=clean(r.target),g=clean(got);
+  if(!g){r.box.textContent='말소리를 듣지 못했어요. 다시 눌러 말해 보세요.';return}
+  const sc=Math.round(lcs(t,g)/t.length*100);
+  r.box.innerHTML=`일치율 <b class="${sc<60?'lo':''}">${sc}%</b> · 들린 문장: <span class="hz"></span>`;r.box.querySelector('span').textContent=got;
+  if(BY[r.id])mark(BY[r.id]);
+}
+
+/* ---------- today ---------- */
+function ensureToday(){
+  const k=dk();if(S.today&&S.today.date===k&&S.today.ids.every(id=>BY[id]))return;
+  const rev=ALL.filter(c=>S.seen[c.id]&&lv(c)<3).sort((a,b)=>S.seen[a.id]-S.seen[b.id]).slice(0,4);
+  const pick=rev.slice(),cs=cats();let ci=Math.floor(Date.now()/864e5)%cs.length,guard=0;
+  while(pick.length<GOAL&&guard<300){const nx=cards(cs[ci%cs.length]).find(x=>lv(x)===0&&!S.seen[x.id]&&!pick.includes(x));if(nx)pick.push(nx);ci++;guard++}
+  if(pick.length<GOAL)ALL.slice().sort((a,b)=>lv(a)-lv(b)).forEach(c=>{if(pick.length<GOAL&&!pick.includes(c))pick.push(c)});
+  S.today={date:k,ids:pick.map(c=>c.id),done:[]};save();
+}
+function renderToday(){
+  ensureToday();const t=S.today,done=t.done.length,tot=t.ids.length;
+  $('tDone').textContent=done+'/'+tot;$('ringArc').setAttribute('stroke-dasharray',(264*done/tot)+' 264');
+  const fin=done>=tot;
+  $('tHead').textContent=fin?'오늘 목표 달성!':done?'조금만 더!':'오늘의 학습';
+  $('tSub').textContent=fin?'내일 새 표현이 준비돼요. 쉐도잉이나 영상으로 더 연습해 보세요.':'복습할 표현과 새 표현을 섞어 '+tot+'개를 골랐어요. 한국어를 보고 중국어로 말한 뒤 카드를 뒤집어 보세요.';
+  $('tStart').textContent=fin?'한 번 더 복습하기':done?'이어서 하기 ('+(tot-done)+'개 남음)':'학습 시작';
+  const days=['일','월','화','수','목','금','토'];let w='';
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);w+=`<i class="${S.days[dk(d)]?'on':''}">${days[d.getDay()]}</i>`}
+  $('week').innerHTML=w;
+  $('tList').innerHTML=t.ids.map(id=>{const c=BY[id],ok=t.done.includes(id);return `<li class="${ok?'ok':''}"><span class="ck">${ok?'✓':''}</span><span class="hz">${hl(c.zh,c.chunk)}</span><em>${esc(c.cat.n)}</em><small>${esc(c.ko)}</small></li>`}).join('');
+  $('cgrid').innerHTML=cats().map(c=>{const cs=cards(c),k=cs.filter(x=>lv(x)>=3).length;return `<button class="cat" data-c="${esc(c.id)}"><b>${esc(c.n)}</b><small>${cs.length}개 중 ${k}개 익힘</small><div class="bar"><div style="width:${Math.round(k/cs.length*100)}%"></div></div></button>`}).join('');
+}
+$('tStart').onclick=()=>{const t=S.today;const rest=t.ids.filter(id=>!t.done.includes(id));session('오늘의 학습',(rest.length?rest:t.ids).map(id=>BY[id]))};
+$('cgrid').onclick=e=>{const b=e.target.closest('.cat');if(b){sh.cat=b.dataset.c;sh.set=0;go('shadow')}};
+
+let Q=[],qi=0,flipped=false;
+function session(title,list){stopAll();Q=list.slice();qi=0;flipped=false;$('sTitle').textContent=title;$('study').hidden=false;document.body.classList.add('lock');showCard()}
+$('sClose').onclick=()=>{stopAll();$('study').hidden=true;document.body.classList.remove('lock');renderCur()};
+function showCard(){
+  const A=$('sArea');$('sProg').style.width=Math.round(qi/Math.max(Q.length,1)*100)+'%';
+  if(qi>=Q.length){$('sCnt').textContent='';A.innerHTML=`<div class="done"><b>잘했어요!</b><p>${Q.length}장을 모두 넘겼어요.</p><button class="btn pri" id="sEnd">닫기</button></div>`;$('sEnd').onclick=()=>$('sClose').click();return}
+  const c=Q[qi];$('sCnt').textContent=(qi+1)+' / '+Q.length;
+  const face=flipped?`<div class="zh hz">${hl(c.zh,c.chunk)}</div><div class="py">${esc(c.py)}</div><div class="s2">${esc(c.ko)}</div><span class="tag"><b>${esc(c.chunk)}</b> · ${esc(c.mean)}</span>`
+    :`<div class="ko">${esc(c.ko)}</div><span class="tag">힌트 · ${esc(c.mean)}</span><div class="tap">중국어로 말해 본 뒤 카드를 누르세요</div>`;
+  A.innerHTML=`<div class="fc" id="fc" role="button" tabindex="0" aria-label="카드 뒤집기"><span class="lv">${esc(c.cat.n)} · ${LV[lv(c)]}</span>${face}</div>
+  ${flipped?`<div class="ctl3"><button class="r0" data-r="0">몰라요</button><button class="r1" data-r="1">헷갈려요</button><button class="r2" data-r="2">알아요</button></div>`
+  :`<div class="ctl3"><button class="nb" id="fSay">듣기</button><button class="r2" id="fFlip" style="grid-column:span 2">정답 보기</button></div>`}`;
+  $('fc').onclick=flip;$('fc').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+  if($('fFlip')){$('fFlip').onclick=flip;$('fSay').onclick=()=>{stopAll();say(c.zh)}}
+  A.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>rate(+b.dataset.r));
+}
+function flip(){flipped=!flipped;showCard();if(flipped){stopAll();say(Q[qi].zh)}}
+function rate(r){
+  const c=Q[qi];S.seen[c.id]=Date.now();
+  S.lv[c.id]=r===0?0:r===1?Math.max(1,Math.min(lv(c),2)):Math.min(lv(c)+1,4);
+  if(r===0)Q.splice(Math.min(qi+3,Q.length),0,c);
+  else if(S.today&&S.today.ids.includes(c.id)&&!S.today.done.includes(c.id)){S.today.done.push(c.id);if(S.today.done.length>=S.today.ids.length)S.days[dk()]=1}
+  save();stopAll();qi++;flipped=false;showCard();renderHeader();
+}
+
+/* ---------- video (dialogue scenes) ---------- */
+const vid={cat:CATS[0].id,line:0,mode:'',role:false,speaking:'',turn:false};
+const HUE={small:'#f3d9b1',react:'#f6c9c1',feel:'#c9dcef',ask:'#d9d2ec',meet:'#cfe6d4',trip:'#f3dca2',work:'#d4dbe3',think:'#e5d7c6',life:'#cfe7e1',drama:'#2b2730'};
+function person(x,col,hair,flip,who){
+  const s=flip?-1:1;
+  return `<g class="${vid.speaking===who?'talk':''}"><g class="bod">
+  <ellipse cx="${x}" cy="292" rx="70" ry="9" fill="rgba(0,0,0,.12)"/>
+  <path d="M${x-62} 292 Q${x-60} 200 ${x} 196 Q${x+60} 200 ${x+62} 292Z" fill="${col}"/>
+  <path d="M${x-62} 292 Q${x-60} 200 ${x} 196 L${x} 292Z" fill="rgba(255,255,255,.12)"/>
+  <rect x="${x-13}" y="170" width="26" height="30" rx="8" fill="#e8b48f"/>
+  <circle cx="${x}" cy="140" r="46" fill="#f2c7a2"/>
+  <path d="M${x-48} 138 Q${x-46} 86 ${x} 88 Q${x+48} 86 ${x+48} 132 Q${x+20*s} 108 ${x-30*s} 116 Q${x-44} 120 ${x-48} 138Z" fill="${hair}"/>
+  <circle cx="${x+12*s-8}" cy="144" r="4.5" fill="#2a2421"/><circle cx="${x+12*s+12}" cy="144" r="4.5" fill="#2a2421"/>
+  <circle cx="${x+12*s-16}" cy="158" r="6" fill="#ef9d8f" opacity=".5"/><circle cx="${x+12*s+20}" cy="158" r="6" fill="#ef9d8f" opacity=".5"/>
+  <ellipse class="mouth" cx="${x+12*s+2}" cy="164" rx="7" ry="4" fill="#9b3b33"/></g>
+  <g class="bubble"><rect x="${x-34}" y="40" width="68" height="34" rx="17" fill="#fff" stroke="#1c1d1f" stroke-width="2"/><path d="M${x-6} 73 L${x+4*s} 86 L${x+8} 73Z" fill="#fff" stroke="#1c1d1f" stroke-width="2" stroke-linejoin="round"/><rect x="${x-10}" y="70" width="20" height="5" fill="#fff"/>
+  <circle cx="${x-14}" cy="57" r="3.5" fill="#1c1d1f"/><circle cx="${x}" cy="57" r="3.5" fill="#1c1d1f"/><circle cx="${x+14}" cy="57" r="3.5" fill="#1c1d1f"/></g>
+  <text x="${x}" y="280" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Noto Sans KR">${who}</text></g>`;
+}
+function renderVideo(){
+  const c=CATS.find(x=>x.id===vid.cat)||CATS[0],d=c.d;vid.line=Math.max(0,Math.min(vid.line,d.l.length-1));
+  chipRow($('vCats'),vid.cat,CATS);
+  const bg=HUE[c.id]||'#eee',dark=c.id==='drama';
+  $('vStage').innerHTML=`<svg viewBox="0 0 600 300" role="img" aria-label="${esc(d.t)} 대화 장면">
+  <rect width="600" height="300" fill="${bg}"/>
+  <rect x="215" y="34" width="170" height="120" rx="8" fill="${dark?'#3d3746':'rgba(255,255,255,.55)'}"/><path d="M300 34V154M215 94H385" stroke="${dark?'#2b2730':bg}" stroke-width="6"/>
+  ${dark?'<circle cx="345" cy="66" r="16" fill="#f1e6c8"/>':'<circle cx="345" cy="70" r="14" fill="#fff" opacity=".8"/>'}
+  <rect y="232" width="600" height="68" fill="${dark?'#211e25':'rgba(0,0,0,.07)'}"/>
+  <rect x="236" y="214" width="128" height="14" rx="5" fill="${dark?'#5a4f45':'#a8845f'}"/><rect x="256" y="228" width="10" height="64" fill="${dark?'#4a4139':'#8f6e4e'}"/><rect x="334" y="228" width="10" height="64" fill="${dark?'#4a4139':'#8f6e4e'}"/>
+  <text x="18" y="30" font-size="15" font-weight="700" fill="${dark?'#f1e6c8':'#1c1d1f'}" font-family="Noto Sans KR">${esc(d.t)}</text>
+  ${person(140,'#d23a2e','#2d2622',false,'A')}${person(460,'#11795f','#5a3a24',true,'B')}</svg>`;
+  const L=d.l[vid.line];
+  $('vSub').innerHTML=`<div class="who">${L[0]} · ${vid.line+1}/${d.l.length}</div><div class="zh hz">${esc(L[1])}</div>${S.vpy?`<div class="py">${esc(L[2])}</div>`:''}${S.vko?`<div class="ko">${esc(L[3])}</div>`:''}${vid.turn?'<div class="turn">내 차례! 소리 내어 말해 보세요</div>':''}`;
+  $('vPlay').textContent=vid.mode?'■ 멈추기':'▶ 재생';
+  $('vRole').classList.toggle('on',vid.role);$('vRole').setAttribute('aria-pressed',vid.role);
+  $('vPy').checked=S.vpy;$('vKo').checked=S.vko;
+  $('vScript').innerHTML=d.l.map((x,i)=>`<li><button data-i="${i}" aria-current="${i===vid.line}"><span class="sp" style="color:${x[0]==='A'?'var(--red)':'var(--jade)'}">${x[0]}</span><span class="hz">${esc(x[1])}</span><small>${esc(x[2])}</small><small>${esc(x[3])}</small></button></li>`).join('');
+  $('vYt').href='https://www.youtube.com/results?search_query='+encodeURIComponent(c.id==='drama'?'중드 명대사 중국어 공부':'중국어 회화 '+c.n.replace('·',' '));
+}
+$('vCats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){stopAll();vid.cat=b.dataset.c;vid.line=0;renderVideo()}};
+$('vPy').onchange=e=>{S.vpy=e.target.checked;save();renderVideo()};
+$('vKo').onchange=e=>{S.vko=e.target.checked;save();renderVideo()};
+$('vRole').onclick=()=>{stopAll();vid.role=!vid.role;renderVideo()};
+$('vScript').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b)return;stopAll();const my=run;vid.line=+b.dataset.i;const L=catOf(vid.cat).d.l[vid.line];vid.speaking=L[0];renderVideo();await say(L[1],{voice:L[0]==='A'?'buttery':'airy'});if(my===run){vid.speaking='';renderVideo()}};
+$('vPlay').onclick=async()=>{
+  if(vid.mode){stopAll();renderVideo();return}
+  stopAll();const my=run;vid.mode='play';const d=catOf(vid.cat).d;if(vid.line>=d.l.length-1)vid.line=0;
+  while(my===run&&vid.line<d.l.length){
+    const L=d.l[vid.line];
+    if(vid.role&&L[0]==='B'){vid.turn=true;vid.speaking='';renderVideo();await wait(gap(L[1])*1.3);if(my!==run)break;vid.turn=false}
+    vid.speaking=L[0];renderVideo();await say(L[1],{voice:L[0]==='A'?'buttery':'airy'});if(my!==run)break;
+    vid.speaking='';renderVideo();await wait(700);if(my!==run)break;
+    if(vid.line>=d.l.length-1)break;vid.line++;
+  }
+  if(my===run){vid.mode='';vid.speaking='';renderVideo()}
+};
+
+/* ---------- expression list ---------- */
+const ls={q:'',cat:'all',open:'',exp:{}};
+function renderList(){chipRow($('lCats'),ls.cat,[{id:'all',n:'전체'},{id:'star',n:'★ 즐겨찾기'},{id:'weak',n:'복습 필요'}].concat(cats()));renderItems()}
+function renderItems(){
+  const q=ls.q.trim().toLowerCase().replace(/\s+/g,'');
+  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'');
+  let list=ALL;
+  if(ls.cat==='star')list=list.filter(c=>S.star[c.id]);else if(ls.cat==='weak')list=list.filter(c=>S.seen[c.id]&&lv(c)<3);else if(ls.cat!=='all')list=list.filter(c=>c.cat.id===ls.cat);
+  if(q){const qn=norm(q);list=list.filter(c=>(c.ko+c.mean).replace(/\s+/g,'').includes(q)||c.zh.includes(q)||norm(c.py).includes(qn))}
+  $('lCnt').textContent=list.length+'개 표현'+(ls.cat==='star'&&!list.length?' · 표현 옆 ☆를 눌러 담아 보세요':'');
+  $('items').innerHTML=list.map(c=>{const o=ls.open===c.id;return `<div class="it" data-id="${esc(c.id)}"><div class="rw"><button class="main" data-a="open" aria-expanded="${o}"><span class="t">${esc(c.chunk)} · ${esc(c.mean)} · ${LV[lv(c)]}</span><span class="hz">${hl(c.zh,c.chunk)}</span><span class="py">${esc(c.py)}</span><span class="ko">${esc(c.ko)}</span></button><button class="ic" data-a="say" aria-label="듣기">▶</button><button class="ic ${S.star[c.id]?'st':''}" data-a="star" aria-label="즐겨찾기">${S.star[c.id]?'★':'☆'}</button></div>
+    ${o?`<div class="more"><div class="row"><button class="btn" data-a="shadow">쉐도잉 하기</button>${inClaude?'<button class="btn" data-a="exp">Claude 풀이 · 비슷한 표현</button>':''}</div><div class="exp" ${ls.exp[c.id]?'':'hidden'} data-exp></div></div>`:''}</div>`}).join('');
+  if(ls.open&&ls.exp[ls.open]){const b=$('items').querySelector(`[data-id="${CSS.escape(ls.open)}"] [data-exp]`);if(b)b.textContent=ls.exp[ls.open]}
+}
+$('lCats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){ls.cat=b.dataset.c;ls.open='';renderList()}};
+$('q').addEventListener('input',e=>{ls.q=e.target.value;renderItems()});
+$('items').onclick=e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.it').dataset.id,c=BY[id];if(!c)return;const a=b.dataset.a;
+  if(a==='open'){ls.open=ls.open===id?'':id;renderItems()}
+  else if(a==='say'){stopAll();say(c.zh)}
+  else if(a==='star'){if(S.star[id])delete S.star[id];else S.star[id]=1;save();renderItems()}
+  else if(a==='shadow'){sh.cat=c.cat.id;sh.set=Math.floor(cards(c.cat).findIndex(x=>x.id===id)/10);sh.id=id;go('shadow');const el=document.querySelector(`#shList [data-id="${CSS.escape(id)}"]`);if(el)el.scrollIntoView({block:'center'})}
+  else if(a==='exp')explain(c);
+};
+async function explain(c){
+  const id=c.id,box=()=>$('items').querySelector(`[data-id="${CSS.escape(id)}"] [data-exp]`);
+  const show=t=>{const el=box();if(el){el.hidden=false;el.textContent=t}};
+  if(!sample){show('Claude 풀이는 claude.ai에서 열었을 때만 쓸 수 있어요.');return}
+  if(ls.exp[id]){show(ls.exp[id]);return}
+  show('Claude가 풀이를 쓰는 중…');
+  try{
+    const r=await sample(`You are a friendly Mandarin tutor for a Korean learner. Explain this expression in Korean, plain text only (no markdown, no asterisks), at most 11 short lines.
+
+Key chunk: ${c.chunk} (${c.mean})
+Example: ${c.zh} (${c.py}) = "${c.ko}"   [topic: ${c.cat.n}]
+
+Format exactly:
+핵심 표현: chunk with pinyin, and how it is built
+단어 풀이
+- 汉字 pinyin : 뜻   (one line per word in the example)
+뉘앙스: when and with whom to use it, how strong or polite it sounds
+발음 팁: one tip on the hardest tone or sound
+응용 문장: one new sentence using the chunk — 汉字 (pinyin) - 뜻`,{modelTier:'quick',onText:({text})=>show(text)});
+    ls.exp[id]=r.text.trim();show(ls.exp[id]);
+  }catch(e){show(e&&e.code==='rate_limited'?'요청이 많아요. 잠시 뒤 다시 눌러 주세요.':'풀이를 불러오지 못했어요. 다시 눌러 주세요.')}
+}
+
+async function addCard(){
+  const ko=$('addIn').value.trim(),m=$('addMsg');if(!ko)return;
+  if(!sample){m.textContent='문장 추가는 claude.ai에서 열었을 때만 돼요.';return}
+  m.textContent='중국어 예문을 만드는 중…';$('addGo').disabled=true;
+  try{
+    const r=await sample(`A Korean learner wants to say this in everyday spoken Mandarin. Write it the way a native speaker would naturally say it (Simplified), and pick its most useful key chunk (2–6 characters that appear verbatim in the sentence). Reply with ONLY JSON, no code fence:
+{"zh":"sentence","py":"Hanyu Pinyin with tone marks, tone sandhi for 不 and 一 marked","chunk":"key chunk","mean":"short Korean meaning of the chunk"}
+
+Korean: ${ko}`,{modelTier:'quick',cache:false});
+    const mm=r.text.match(/\{[\s\S]*\}/);const j=JSON.parse(mm?mm[0]:r.text);if(!j.zh)throw 0;
+    const zh=String(j.zh),chunk=j.chunk&&zh.includes(String(j.chunk))?String(j.chunk):zh;
+    S.custom.push({ko,zh,py:String(j.py||''),chunk,mean:String(j.mean||ko)});save();rebuild();
+    $('addIn').value='';m.textContent='추가했어요: '+zh;sh.cat='my';sh.set=Math.floor((S.custom.length-1)/10);renderShadow();renderHeader();
+  }catch(e){m.textContent=e&&e.code==='rate_limited'?'요청이 많아요. 잠시 뒤 다시 시도해 주세요.':'만들지 못했어요. 다시 시도해 주세요.'}
+  $('addGo').disabled=false;
+}
+$('addGo').onclick=addCard;
+$('addIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)addCard()});
+
+renderCur();
+
+if(window.claude&&claude.use){
+  claude.use('sample').then(s=>{sample=s;if(!s)$('shAddT').hidden=true});
+  claude.use('tts').then(t=>{tts=t;if(!t)loadVoices()});
+  claude.use('dictation').then(d=>{
+    if(!d)return;dict=d;
+    d.onPartial(({text})=>{if(rec){rec.part=text;rec.box.textContent='들리는 말: '+(rec.text+' '+text).trim()}});
+    d.onFinal(({text})=>{if(rec){rec.text=(rec.text+' '+text).trim();rec.part='';rec.box.textContent='들리는 말: '+rec.text}});
+    d.onState(({state})=>{if(state!=='listening'&&rec)finishRec()});
+  });
+  Promise.all([claude.use('db'),claude.use('user')]).then(async([d,u])=>{
+    if(!d||!u)return;
+    try{
+      const id=await u.id();if(!id)return;
+      ref=d.collection('data/users/'+id).doc('v3');
+      const snap=await ref.get();
+      const v=snap&&(typeof snap.data==='function'?snap.data():(snap.data!==undefined?snap.data:snap));
+      if(v&&typeof v==='object'&&v.lv){
+        S.lv=Object.assign({},v.lv,S.lv);S.seen=Object.assign({},v.seen||{},S.seen);S.star=Object.assign({},v.star||{},S.star);S.days=Object.assign({},v.days||{},S.days);
+        const have=new Set(S.custom.map(x=>x.zh));(v.custom||[]).forEach(x=>{if(x&&x.zh&&!have.has(x.zh))S.custom.push(x)});
+        if(v.today&&v.today.date===dk()&&(!S.today||S.today.date!==dk()||(v.today.done||[]).length>S.today.done.length))S.today=v.today;
+        rebuild();
+      }
+      save();if($('study').hidden&&!sh.mode)renderCur();
+    }catch(e){}
+  });
+}else{$('shAddT').hidden=true;loadVoices()}
+}
+</script>
+</body>
+</html>
